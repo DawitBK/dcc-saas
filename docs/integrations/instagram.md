@@ -13,7 +13,7 @@ No passwords, keys or tokens are ever written in this file.
 | Step                                                                  | State       | Date | Who |
 | --------------------------------------------------------------------- | ----------- | ---- | --- |
 | Instagram product added to the Meta app                               | not started |      |     |
-| Login type chosen (see below), agreed with Daniel                     | not started |      |     |
+| Login type chosen (see below), agreed with Dawit                      | not started |      |     |
 | Test Instagram professional account (not a company account) connected | not started |      |     |
 | App Review / Advanced Access (only if needed, see facebook.md)        | not started |      |     |
 
@@ -27,7 +27,7 @@ Only **professional** Instagram accounts (business or creator) can use the API. 
 | Instagram API with Instagram Login | Instagram account | no                           | `graph.instagram.com` | `instagram-standalone` |
 
 (Meta also documents a newer "Unified Login" that accepts either.) The DCC adapter already maps both Postiz names to Instagram
-(`portal/engine-client/src/postiz.ts`). **Which one we use is a decision for W-01 with Daniel.** Facebook Login keeps all Group accounts under the one business portfolio
+(`portal/engine-client/src/postiz.ts`). **Which one we use is a decision for W-01 with Dawit.** Facebook Login keeps all Group accounts under the one business portfolio
 and also gives insights and hashtag search; Instagram Login avoids needing a Page per account.
 
 ## What this network lets us do
@@ -56,7 +56,7 @@ Media upload (W-06) is a precondition for Instagram.
 Advanced Access (needed for accounts whose managers have **no role** on the app or business) requires App Review **and** Business Verification.
 Meta adds: an app that reviewers **cannot test** (for example behind an intranet, like our Postiz) can only be approved for `instagram_basic` and
 `instagram_manage_comments`. **That would rule out publishing and messages under Advanced Access**, so the "keep everyone inside the app roles" question in
-[facebook.md](facebook.md) matters even more for Instagram. To raise with Daniel.
+[facebook.md](facebook.md) matters even more for Instagram. To raise with Dawit.
 
 ## What they require from us
 

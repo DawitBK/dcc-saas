@@ -1,6 +1,6 @@
 # ADR-0006: Postiz as a separate, pinned service behind an interface
 
-**Status:** Accepted · **Deciders:** Daniel (Postiz chosen as the engine)
+**Status:** Accepted · **Deciders:** Dawit (Postiz chosen as the engine)
 
 **Context.** Postiz (AGPL-3.0, pnpm monorepo: Next.js, NestJS, Prisma, PostgreSQL, Redis, Temporal) is the selected engine. Its official self-host stack is nine containers including Temporal, Elasticsearch and a second PostgreSQL. It has a public API (`/public/v1`, API-key auth) with posts, channels, analytics and media endpoints, and webhooks.
 **Decision.**

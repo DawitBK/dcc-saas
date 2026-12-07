@@ -1,9 +1,9 @@
 -- In-app notifications (H-06). Owner: Harper.
 --
 -- First cut per Harper's own suggested answer to Q4 (portal/backend/QUESTIONS/QUESTIONS.md - not yet
--- decided by Daniel): broadcast to everyone holding the relevant permission in the company (same
+-- decided by Dawit): broadcast to everyone holding the relevant permission in the company (same
 -- model the placeholder approval rule already uses), one row per (recipient, event) so read/unread
--- is personal. In-app only - no email/SMS, that needs a new dependency and Daniel's sign-off either
+-- is personal. In-app only - no email/SMS, that needs a new dependency and Dawit's sign-off either
 -- way (proposal FR-16, Release 2 / Medium priority).
 
 create table notifications (

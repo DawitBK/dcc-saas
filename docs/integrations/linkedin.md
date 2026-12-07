@@ -22,7 +22,7 @@ LinkedIn's Marketing APIs are versioned by month, and old versions are switched 
 the engine, `linkedin.provider.ts`, 2026-11-17), so the 202511 sunset does not affect posting. **Exception:** commenting on a post (`linkedin.provider.ts`
 line 801) still sends **`202306`**, very likely no longer served (assessment finding F-5); fix it in the engine before LinkedIn comments or inbox replies
 are used. If a version Postiz sends is ever sunset, that part of LinkedIn stops working: recheck the versions on every Postiz upgrade.
-This is a code finding, not a live test: with no LinkedIn app connected, the `202306` comment call has not been tried against LinkedIn. Confirm it on an authorized test Page and check with Daniel before changing the engine.
+This is a code finding, not a live test: with no LinkedIn app connected, the `202306` comment call has not been tried against LinkedIn. Confirm it on an authorized test Page and check with Dawit before changing the engine.
 
 ## What this network lets us do
 
@@ -75,9 +75,9 @@ LinkedIn vets the company and the app before giving any access.
 3. A **high-resolution, downloadable screen recording** (narration recommended) showing: an admin approving access through the full sign-in; posting
    to the Page; how a member's comment on that post is shown in our app; which personal fields of the commenter we show.
 
-**Tell Daniel:** this needs the company's legal details, a public privacy policy page, a company email address, and the Page super admin.
+**Tell Dawit:** this needs the company's legal details, a public privacy policy page, a company email address, and the Page super admin.
 LinkedIn reviewers need to **use** our app with test credentials, but our Postiz is not reachable from outside (by design). How to give reviewers access
-safely is a question for Daniel.
+safely is a question for Dawit.
 
 ## Cost and limits
 

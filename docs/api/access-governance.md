@@ -4,7 +4,7 @@ Owner: Harper. Lets DCC add a new company and its people "in under a day without
 grant and revoke roles without touching code. Tables (`users`, `memberships`) and their row-level
 security already existed (platform foundation); this module adds the write operations.
 
-## Role-grant scope (confirmed with Daniel)
+## Role-grant scope (confirmed with Dawit)
 
 - A **company administrator** may grant or revoke any **company-scoped** role - including another
   `company_admin` - inside their **own company only**. They can never grant a group-level role.

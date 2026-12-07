@@ -1,6 +1,6 @@
 # ADR-0007: Secrets provider interface; production starts with a key file
 
-**Status:** Accepted, 2026-11-14 (decision D-05) · **Deciders:** Daniel
+**Status:** Accepted, 2026-11-14 (decision D-05) · **Deciders:** Dawit
 
 **Context.** The proposal names Azure Key Vault "or equivalent". The Group's servers are on-premises Windows hosts and no key service exists. DCC needs encryption now (the stored IdP id_token) and may need more later (any engine credentials it holds). The repository is public, so no real secret may ever be committed.
 **Decision.** Code depends only on the `SecretsProvider` interface (`encrypt`/`decrypt` with a purpose string bound as authenticated data). There are two implementations:

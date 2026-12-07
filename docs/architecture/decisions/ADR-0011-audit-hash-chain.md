@@ -1,6 +1,6 @@
 # ADR-0011: Append-only audit trail with a hash chain
 
-**Status:** Accepted · **Deciders:** Daniel
+**Status:** Accepted · **Deciders:** Dawit
 
 **Context.** The proposal requires a "tamper-evident" audit trail: who posted, approved, changed access, signed in.
 **Decision.** `audit_events` rows are written only through the `audit_append` SQL function (the runtime role has no INSERT, UPDATE, DELETE or TRUNCATE on the table). Each row stores `hash = SHA-256(previous hash | fields)`, serialised by a lock so concurrent writers keep one chain. `audit_verify()` re-walks the chain and names the first broken row. Triggers also block UPDATE/DELETE/TRUNCATE by the table owner.

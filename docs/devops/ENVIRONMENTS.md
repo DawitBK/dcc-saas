@@ -1,6 +1,6 @@
 # Environments, configuration and CI/CD
 
-Owner: Daniel. Decision: [ADR-0010](../architecture/decisions/ADR-0010-deployment-model.md).
+Owner: Dawit. Decision: [ADR-0010](../architecture/decisions/ADR-0010-deployment-model.md).
 
 ## Environments
 

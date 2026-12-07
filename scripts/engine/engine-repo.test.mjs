@@ -47,7 +47,7 @@ test('a pin is only taken from a clean clone sitting on the tip of the remote in
 });
 
 test('a push never goes straight to the integration branch or main, and never from a detached head', () => {
-  assert.equal(canPush('feat/daniel/something'), null);
+  assert.equal(canPush('feat/dawit/something'), null);
   assert.match(canPush('postiz-develop'), /merged pull request/);
   assert.match(canPush('main'), /merged pull request/);
   assert.match(canPush(''), /not on a branch/);

@@ -12,7 +12,7 @@ const UNKNOWN_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 /**
  * H-06: in-app notifications (first cut - Q4 of portal/backend/QUESTIONS/QUESTIONS.md, not yet
- * decided by Daniel). Same extra grants as the other content/publishing test files, scoped to this
+ * decided by Dawit). Same extra grants as the other content/publishing test files, scoped to this
  * file only: adminA (creator, company_admin already holds publishing.freeze), auditorA (review +
  * approve + publish via company_marketing_manager).
  */

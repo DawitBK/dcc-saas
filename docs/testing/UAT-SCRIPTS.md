@@ -1,11 +1,11 @@
 # User acceptance test scripts, one per role (L-18)
 
-Owner: Daniel. Run by: Avery with one business user per role, on the test server, with test people and fictional companies.
+Owner: Dawit. Run by: Avery with one business user per role, on the test server, with test people and fictional companies.
 Each script is what that role **must be able to do** and what it **must not**. Both halves matter: a role that can do too much
 is a failed test.
 
 The permissions come from one table, `portal/contracts/src/permissions.ts`. If a script here and that table disagree, the table
-is what the system does: report the disagreement to Daniel, do not "fix" the script.
+is what the system does: report the disagreement to Dawit, do not "fix" the script.
 
 ## How to run a script
 
@@ -140,7 +140,7 @@ Do these as **each** role you test. Where a role is not allowed something, the s
 
 UAT is passed when every script has no failure in the "must not" column, every "must" either passes or is marked "waits for
 screen" with a task behind it, and the scenario runs from 1 to 9 without help. Avery and the Group marketing lead sign;
-Daniel countersigns the security half.
+Dawit countersigns the security half.
 
 ## State on 2026-11-14
 

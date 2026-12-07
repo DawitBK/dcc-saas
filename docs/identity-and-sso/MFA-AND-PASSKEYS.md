@@ -1,6 +1,6 @@
 # Two-factor sign-in and passkeys: the written answer (L-05)
 
-Owner: Daniel (who also owns the SSO). Date: 2026-11-14. This closes backlog task L-05 and risk RK-11.
+Owner: Dawit (who also owns the SSO). Date: 2026-11-14. This closes backlog task L-05 and risk RK-11.
 Every statement below was read from the source of the SSO and of DCC; what was run and what was not is said at the end.
 
 ## The short answer

@@ -17,7 +17,7 @@ import { TenantDb } from './tenancy/tenant-db';
 import type { AppConfig } from '../config/env';
 
 /**
- * Platform foundation (owner: Daniel): configuration, database, tenancy, identity, sessions,
+ * Platform foundation (owner: Dawit): configuration, database, tenancy, identity, sessions,
  * authorization guard, audit, secrets, health and metrics. Business modules import nothing from here
  * explicitly: everything is global, so a feature module only declares its own controllers/services.
  */

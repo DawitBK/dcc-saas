@@ -29,7 +29,7 @@ const NOTIFICATION_COLUMNS = [
 
 /**
  * H-06, in-app only (Harper's first-cut answer to Q4 - portal/backend/QUESTIONS/QUESTIONS.md, not
- * yet decided by Daniel). Called by other modules from WITHIN their own TenantDb.run transaction, the
+ * yet decided by Dawit). Called by other modules from WITHIN their own TenantDb.run transaction, the
  * same way they call AuditService - never opens its own transaction for a write.
  */
 @Injectable()

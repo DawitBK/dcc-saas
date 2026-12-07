@@ -5,7 +5,7 @@ import type { Role } from './roles';
  * The role -> permission table below is the ONE place that decides what a role may do. The API
  * enforces it server-side; the web app may use it only to decide what to SHOW, never to protect.
  *
- * Changing this table changes security behaviour: it needs a Daniel review (CODEOWNERS) and an
+ * Changing this table changes security behaviour: it needs a Dawit review (CODEOWNERS) and an
  * update to the separation-of-duties tests.
  */
 export const PERMISSIONS = [

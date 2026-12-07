@@ -43,7 +43,7 @@ export interface OperationalEngine {
  * implement this interface; check `capabilities().inbox` and `supportsInbox()` before use.
  * A reply is public communication: the caller (Harper's inbox module) must authorise it and audit it
  * before calling `replyToMessage`. The inbox permissions do not exist yet in the permission table
- * (`@dcc/contracts`): they and the roles that get them need Daniel's review, so they are not invented here.
+ * (`@dcc/contracts`): they and the roles that get them need Dawit's review, so they are not invented here.
  */
 export interface InboxEngine {
   listInbox(range: { from: Date; to: Date }, engineChannelId?: string): Promise<InboxMessage[]>;

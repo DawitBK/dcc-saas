@@ -1,6 +1,6 @@
 # ADR-0003: Existing SSO through OIDC; server-side sessions in PostgreSQL
 
-**Status:** Accepted · **Deciders:** Daniel
+**Status:** Accepted · **Deciders:** Dawit
 
 **Context.** The Group already has an IdP/SSO. DCC must not create another identity system or local passwords. The SSO supports only confidential clients (`client_secret_post`) and can add a coarse application-role claim.
 **Decision.** DCC is an OIDC relying party (authorization code + PKCE, state, nonce, `email_verified` required) using the maintained `openid-client` library. After login DCC issues its own opaque session id in an HttpOnly, SameSite=Lax cookie; only the SHA-256 of the id is stored, in PostgreSQL, with absolute and idle expiry. DCC never holds the IdP's access or refresh tokens; the id_token is kept encrypted only as the logout hint. Authorization (companies, roles) is DCC's own; the IdP's `app_roles` claim only bootstraps group administrators (`dcc-group-admin`). Back-channel logout is implemented, so disabling or demoting someone at the IdP ends their DCC sessions.

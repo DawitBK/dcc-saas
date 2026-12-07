@@ -1,6 +1,6 @@
 # Unified inbox (W-08): study of the engine before any code
 
-Owner: Wren · Task: W-08 step 1 · Written: 2026-11-17 · For: Daniel (review), Harper (DCC side)
+Owner: Wren · Task: W-08 step 1 · Written: 2026-11-17 · For: Dawit (review), Harper (DCC side)
 
 Read in the engine `DawitBK/postiz-app`, branch `postiz-develop` (v2.25.3, commit `a5affe62`). Everything below was **read in the code**, not run.
 Nothing in this study has been tested against a live network. Per-network detail is in `docs/integrations/<network>.md`.
@@ -31,7 +31,7 @@ Nothing in this study has been tested against a live network. Per-network detail
 Adding a permission to a provider's `scopes` list is a one-line change in the engine, but every Group account must then be **reconnected** in Postiz
 so the admin grants the new permission, and the network must have **approved** it for our app (W-04).
 
-## 3. Proposed shape (for Daniel and Harper to agree before code)
+## 3. Proposed shape (for Dawit and Harper to agree before code)
 
 1. **Ask, do not listen.** Webhooks would need Postiz to be reachable from the internet, which our design forbids. So the engine **polls** each network on a schedule.
    It uses the scheduler Postiz already runs (Temporal): **no new server, queue or database engine.**
@@ -39,10 +39,10 @@ so the admin grants the new permission, and the network must have **approved** i
    - `libraries/nestjs-libraries/src/integrations/inbox/` - one small "inbox reader" per network (list new comments/messages, reply), next to the existing providers, reusing their stored tokens.
    - `apps/backend/src/public-api/routes/v1/public.inbox.controller.ts` - `GET /inbox`, `GET /inbox/:id`, `POST /inbox/:id/reply`, behind the same API key as the rest of the public API.
    - The only edits to existing Postiz files: registering the new controller and the new workflow, and (per network, when approved) the extra permission in `scopes`.
-3. **One network at a time, YouTube first** (no new permission needed), then Facebook and Instagram comments, then LinkedIn comments, then messages. X and TikTok are a later phase (Daniel, #36 and #41). Before LinkedIn: Postiz' LinkedIn comment call still sends API version `202306` (`linkedin.provider.ts` line 801, assessment finding F-5); update it in the engine first.
+3. **One network at a time, YouTube first** (no new permission needed), then Facebook and Instagram comments, then LinkedIn comments, then messages. X and TikTok are a later phase (Dawit, #36 and #41). Before LinkedIn: Postiz' LinkedIn comment call still sends API version `202306` (`linkedin.provider.ts` line 801, assessment finding F-5); update it in the engine first.
 4. **DCC side is already prepared:** `InboxEngine` (`listInbox`, `replyToMessage`) and `InboxMessage` in `portal/engine-client`. Assignment and response times stay in DCC (Harper).
 
-## 4. Questions for Daniel (decisions needed before code)
+## 4. Questions for Dawit (decisions needed before code)
 
 1. **Storage:** should the engine **store** fetched messages in a new table in Postiz' own database (a Prisma migration in the engine, more lines to carry on every upgrade),
    or **fetch live** on every `GET /inbox` (no new table, but every DCC refresh costs network quota, and money on X)? I suggest storing, with polling every N minutes.

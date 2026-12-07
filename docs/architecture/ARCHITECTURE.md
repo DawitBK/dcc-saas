@@ -1,6 +1,6 @@
 # DCC architecture
 
-Owner: Daniel. Diagrams: [DIAGRAMS.md](DIAGRAMS.md). Decisions and their reasons: [ADRs](decisions/README.md).
+Owner: Dawit. Diagrams: [DIAGRAMS.md](DIAGRAMS.md). Decisions and their reasons: [ADRs](decisions/README.md).
 
 ## 1. The shape
 
@@ -21,7 +21,7 @@ One backend process, one database, clear internal boundaries. No microservices (
 
 ```
 portal/backend/src
-  platform/          cross-cutting foundation (Daniel)
+  platform/          cross-cutting foundation (Dawit)
     auth/            OIDC login, sessions, access resolution
     authz/           permission checks, separation of duties
     tenancy/         TenantDb: the only door to tenant data

@@ -1,6 +1,6 @@
 # ADR-0001: Modular monolith
 
-**Status:** Accepted · **Deciders:** Daniel
+**Status:** Accepted · **Deciders:** Dawit
 
 **Context.** Five people, a two-month proposal timeline, and a platform whose other systems are single Node services.
 **Decision.** One NestJS API process with internal modules and a single PostgreSQL database. Modules talk through services, never through each other's tables.

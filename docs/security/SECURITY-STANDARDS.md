@@ -1,6 +1,6 @@
 # Security standards
 
-Owner: Daniel. Reference: OWASP ASVS (target level 2). Status column is honest: **Done** is implemented and tested;
+Owner: Dawit. Reference: OWASP ASVS (target level 2). Status column is honest: **Done** is implemented and tested;
 **Scaffold** exists but needs finishing; **Open** is not started or needs a decision.
 
 | Area                                    | Standard                                                                                                                                                                                                                                                                                                                                         | Status                                    |
@@ -26,12 +26,12 @@ Owner: Daniel. Reference: OWASP ASVS (target level 2). Status column is honest: 
 | Dependencies                            | `npm audit` (high+) and Dependabot; CodeQL for static analysis.                                                                                                                                                                                                                                                                                  | Done                                      |
 | Secret scanning                         | `npm run secrets:scan` in CI; enable GitHub secret scanning and push protection on the repository.                                                                                                                                                                                                                                               | Done / Open (repo setting)                |
 | Penetration test                        | Planned before go-live (proposal week 7).                                                                                                                                                                                                                                                                                                        | Open                                      |
-| Incident handling                       | Freeze switch and playbooks are backend/process work (Harper, Daniel).                                                                                                                                                                                                                                                                           | Open                                      |
+| Incident handling                       | Freeze switch and playbooks are backend/process work (Harper, Dawit).                                                                                                                                                                                                                                                                            | Open                                      |
 
 ## Rules for everyone
 
 - Treat anything from a browser, from Postiz, and from a social network as untrusted input.
 - Never log a token, cookie, authorization header, client secret or password.
-- A new endpoint is authenticated by default. Making one `@Public()` needs Daniel's review.
+- A new endpoint is authenticated by default. Making one `@Public()` needs Dawit's review.
 - A new table that holds company data gets RLS in the same migration.
-- Security-relevant changes (CODEOWNERS list) are reviewed by Daniel before merge.
+- Security-relevant changes (CODEOWNERS list) are reviewed by Dawit before merge.

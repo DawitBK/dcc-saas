@@ -1,6 +1,6 @@
 # Secrets and keys
 
-Owner: Daniel. Decisions: D-05, [ADR-0007](../architecture/decisions/ADR-0007-secrets-provider.md). Code:
+Owner: Dawit. Decisions: D-05, [ADR-0007](../architecture/decisions/ADR-0007-secrets-provider.md). Code:
 `portal/backend/src/platform/crypto/secrets.ts`, `portal/backend/src/config/env.ts`. Tests: `src/platform/crypto/secrets.test.ts`.
 
 ## The rule

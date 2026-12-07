@@ -1,6 +1,6 @@
 # Observability
 
-Owner: Daniel. Distinguishes what **works now**, what is **ready to switch on**, and what still needs infrastructure.
+Owner: Dawit. Distinguishes what **works now**, what is **ready to switch on**, and what still needs infrastructure.
 
 ## Works now (in the API)
 

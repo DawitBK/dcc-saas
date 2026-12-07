@@ -32,11 +32,11 @@ These are code observations, not promises about what each account's token can ac
 
 - `portal/engine-client/src/engine.ts` defines `OperationalEngine` without an analytics method. `EngineCapabilities` has no analytics flag. The Postiz adapter explicitly says analytics are not handled.
 - `portal/backend/src/modules/reports` and `portal/contracts/src/api.ts` currently expose internal operations counts only. They do not expose audience metrics. The live analytics screen remains a placeholder.
-- Adding a provider-neutral method or capability changes the shared engine interface and needs Daniel's review. The backend route, permission, company scoping and storage/retention decisions belong with Harper. No interface or backend files were changed for this mapping.
+- Adding a provider-neutral method or capability changes the shared engine interface and needs Dawit's review. The backend route, permission, company scoping and storage/retention decisions belong with Harper. No interface or backend files were changed for this mapping.
 
 ## Decisions and proof needed before implementation
 
-1. Daniel and Harper agree the first-phase metric names, definitions, units, and time windows. Do not sum unlike platform metrics under one label such as “reach” or “engagement.”
+1. Dawit and Harper agree the first-phase metric names, definitions, units, and time windows. Do not sum unlike platform metrics under one label such as “reach” or “engagement.”
 2. Decide whether DCC keeps platform-native labels with a platform tag or maps only metrics with an agreed equivalent. Preserve the provider's source metric and account when storing or displaying results.
 3. Define how DCC represents unsupported, unavailable, permission-denied, empty, stale, and partially returned metrics. Do not display a missing value as zero or treat a successful empty array as proof of no activity.
 4. Agree company/account authorization, `report.read` behavior, refresh cadence, retention and audit needs before Harper adds an API endpoint or storage.

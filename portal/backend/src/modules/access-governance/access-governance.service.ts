@@ -30,7 +30,7 @@ const foreignKeyViolation = (e: unknown) => (e as { code?: string })?.code === '
  * following the same pattern as every other module: TenantDb.run, authz.can re-checked for the
  * specific scope, an audit event in the same transaction, last.
  *
- * Role-grant scope (confirmed with Daniel, H-03 step 4): a company administrator may grant/revoke any
+ * Role-grant scope (confirmed with Dawit, H-03 step 4): a company administrator may grant/revoke any
  * COMPANY-scoped role - including another company_admin - inside their own company only, and never a
  * group-level role. Only someone who already holds a group-level permission can grant a group-level
  * role. This is enforced twice: here (roleAllowedAtScope + authz.can) and independently by the database

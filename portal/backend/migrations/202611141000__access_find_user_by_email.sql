@@ -1,4 +1,4 @@
--- Finding a person by email so they can be given their first role. Owner: Daniel (found 2026-11-14).
+-- Finding a person by email so they can be given their first role. Owner: Dawit (found 2026-11-14).
 --
 -- THE DEFECT THIS FIXES: a person who signed in through the SSO but holds no role yet is invisible to
 -- every administrator (users_select shows a person only through a shared company or group, which is

@@ -15,7 +15,7 @@ export const OPERATIONAL_ENGINE = Symbol('OPERATIONAL_ENGINE');
 export const ANALYTICS_ENGINE = Symbol('ANALYTICS_ENGINE');
 
 /**
- * Which engine GovernedEngine actually calls. `ENGINE_PROVIDER` is Daniel's config
+ * Which engine GovernedEngine actually calls. `ENGINE_PROVIDER` is Dawit's config
  * (portal/backend/src/config/env.ts); this only reads it, never redefines it.
  *
  * `postiz` connects to a real Postiz. The adapter is proven live for reading and for refusals
@@ -44,7 +44,7 @@ const PRACTICE_INBOX: [
   ['fake-linkedin-1', 'direct_message', 'Hana G.', 'Are you hiring agronomists this year?', 26],
   ['fake-x-1', 'comment', 'Abel D.', 'Your website link in this post does not open.', 30],
   ['fake-tiktok-1', 'comment', 'Sara M.', 'More videos like this please.', 49],
-  ['fake-youtube-1', 'comment', 'Daniel H.', 'What is the price of the new model?', 70],
+  ['fake-youtube-1', 'comment', 'Dawit H.', 'What is the price of the new model?', 70],
   [
     'fake-facebook-2',
     'comment',

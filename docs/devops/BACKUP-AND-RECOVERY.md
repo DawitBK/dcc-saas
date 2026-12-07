@@ -1,6 +1,6 @@
 # Backup and recovery
 
-Owner: Daniel. Scripts: `scripts/db/backup.mjs`, `scripts/db/restore.mjs`. **Rehearsed on development data on 2026-11-10**:
+Owner: Dawit. Scripts: `scripts/db/backup.mjs`, `scripts/db/restore.mjs`. **Rehearsed on development data on 2026-11-10**:
 dump, restore into a scratch database, identical row counts and `audit_verify()` returned ok. **Never run on a server yet.**
 
 ## What to back up

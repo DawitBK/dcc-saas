@@ -7,13 +7,13 @@ Nothing below has been tested yet. No passwords, keys or tokens are ever written
 
 ## Status
 
-| Step                                                                  | State       | Date | Who |
-| --------------------------------------------------------------------- | ----------- | ---- | --- |
-| Google Cloud project for DCC created (owner agreed with Daniel)       | not started |      |     |
-| YouTube Data API v3 enabled in the project                            | not started |      |     |
-| OAuth consent screen set up (user type and status agreed with Daniel) | not started |      |     |
-| Google verification of the sensitive scopes (if needed, see below)    | not started |      |     |
-| Test channel (not a company channel) connected in Postiz              | not started |      |     |
+| Step                                                                 | State       | Date | Who |
+| -------------------------------------------------------------------- | ----------- | ---- | --- |
+| Google Cloud project for DCC created (owner agreed with Dawit)       | not started |      |     |
+| YouTube Data API v3 enabled in the project                           | not started |      |     |
+| OAuth consent screen set up (user type and status agreed with Dawit) | not started |      |     |
+| Google verification of the sensitive scopes (if needed, see below)   | not started |      |     |
+| Test channel (not a company channel) connected in Postiz             | not started |      |     |
 
 ## What this network lets us do
 
@@ -42,7 +42,7 @@ Which scopes Postiz itself requests (read in the engine, `youtube.provider.ts`, 
 ## What they require from us
 
 1. A **Google Cloud project** with the YouTube Data API v3 enabled, and an OAuth consent screen (app name, support email, privacy policy link).
-2. **Pick the consent-screen setup with Daniel.** What Google says:
+2. **Pick the consent-screen setup with Dawit.** What Google says:
    - **Testing** status: at most 100 listed test users, and **every authorisation and refresh token expires after 7 days**. Postiz would lose the
      channel every week. **Not usable for real use.**
    - **Internal** user type: only for projects inside a **Google Cloud Organization**, and only that organisation's members can sign in. Usable only
@@ -53,7 +53,7 @@ Which scopes Postiz itself requests (read in the engine, `youtube.provider.ts`, 
 3. **Good news:** the upload page now says videos uploaded from **unverified API projects are not restricted to private viewing**. Older guides say
    the opposite; the current page is the authority.
 
-**Tell Daniel:** does the Group use Google Workspace, and who should own the Google Cloud project?
+**Tell Dawit:** does the Group use Google Workspace, and who should own the Google Cloud project?
 
 ## Cost and limits
 

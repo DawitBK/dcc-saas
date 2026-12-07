@@ -7,12 +7,12 @@ can change**: the X Developer Console is the final word. Nothing below has been 
 
 ## Status
 
-| Step                                                          | State       | Date | Who |
-| ------------------------------------------------------------- | ----------- | ---- | --- |
-| Developer account at console.x.com (owner agreed with Daniel) | not started |      |     |
-| App "DCC (Example Corp)" created                              | not started |      |     |
-| **Payment method and spending limit** set (Daniel arranges)   | not started |      |     |
-| Test account (not a company account) connected in Postiz      | not started |      |     |
+| Step                                                         | State       | Date | Who |
+| ------------------------------------------------------------ | ----------- | ---- | --- |
+| Developer account at console.x.com (owner agreed with Dawit) | not started |      |     |
+| App "DCC (Example Corp)" created                             | not started |      |     |
+| **Payment method and spending limit** set (Dawit arranges)   | not started |      |     |
+| Test account (not a company account) connected in Postiz     | not started |      |     |
 
 ## What this network lets us do
 
@@ -47,7 +47,7 @@ Which scopes Postiz requests (read in the engine, `x.provider.ts`, 2026-11-17): 
    Requests are **blocked when the balance reaches zero**, so publishing to X stops silently if credits run out. Auto-recharge needs a saved card;
    spending limits are optional.
 
-**Tell Daniel now:** X needs a **company payment card** and a monthly budget before anything can be tested.
+**Tell Dawit now:** X needs a **company payment card** and a monthly budget before anything can be tested.
 
 ## Cost and limits
 

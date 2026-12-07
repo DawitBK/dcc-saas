@@ -1,5 +1,5 @@
 // Real-browser proof of W-07: engine administrators sign in to Postiz through the Group SSO, and nobody else can.
-// Daniel's tool, run by hand on a DEVELOPMENT setup only (never the mirror, never production).
+// Dawit's tool, run by hand on a DEVELOPMENT setup only (never the mirror, never production).
 //
 // What it needs (see docs/engine/POSTIZ-SSO-AND-HOST-SIZING.md, "How to run it"):
 //   - the engine running from an image built from the engine branch that has the change (`dcc-postiz:sso-*`), with

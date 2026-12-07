@@ -140,7 +140,7 @@ sequenceDiagram
   participant PZ as Postiz (restricted admin UI)
   participant N as Network OAuth
   participant D as DCC
-  A->>PZ: connect channel (Wren/Daniel, not end users)
+  A->>PZ: connect channel (Wren/Dawit, not end users)
   PZ->>N: OAuth with minimum scopes
   N-->>PZ: tokens (stay in Postiz)
   D->>PZ: GET /integrations
