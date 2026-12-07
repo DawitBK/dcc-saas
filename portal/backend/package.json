@@ -1,0 +1,49 @@
+{
+  "name": "@dcc/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DCC governance API (NestJS modular monolith). Platform code in src/platform is Daniel's; business modules in src/modules are Harper's.",
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx src/platform/database/migrate-cli.ts",
+    "db:seed": "tsx src/platform/database/seed.ts",
+    "dev:session": "tsx src/platform/database/dev-session.ts",
+    "audit:checkpoint": "tsx src/platform/audit/checkpoint-cli.ts",
+    "idempotency:prune": "tsx src/platform/maintenance/idempotency-retention-cli.ts",
+    "secrets:keygen": "tsx src/platform/crypto/keygen-cli.ts"
+  },
+  "dependencies": {
+    "@dcc/contracts": "0.1.0",
+    "@dcc/engine-client": "0.1.0",
+    "@nestjs/common": "^12.6.0",
+    "@nestjs/core": "^12.6.0",
+    "@nestjs/platform-express": "^12.6.0",
+    "@nestjs/swagger": "^12.1.2",
+    "@nestjs/throttler": "^6.8.0",
+    "cookie-parser": "^1.4.7",
+    "helmet": "^8.3.0",
+    "jose": "^6.2.18",
+    "kysely": "^0.29.9",
+    "openid-client": "^6.9.1",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/testing": "^12.6.0",
+    "@swc/core": "^1.16.22",
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.20.0",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.1"
+  }
+}

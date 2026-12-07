@@ -1,0 +1,1739 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/auth/login": {
+      "get": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/callback": {
+      "get": {
+        "operationId": "AuthController_callback",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/backchannel-logout": {
+      "post": {
+        "operationId": "AuthController_backchannelLogout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/me/acting-role": {
+      "put": {
+        "operationId": "AuthController_setActingRole",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Health"]
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Health"]
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "operationId": "HealthController_metricsText",
+        "parameters": [
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Health"]
+      }
+    },
+    "/api/companies": {
+      "get": {
+        "operationId": "CompaniesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Companies"]
+      },
+      "post": {
+        "operationId": "CompaniesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Companies"]
+      }
+    },
+    "/api/companies/{companyId}": {
+      "patch": {
+        "operationId": "CompaniesController_update",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Companies"]
+      }
+    },
+    "/api/companies/{companyId}/brands/{brandId}": {
+      "patch": {
+        "operationId": "CompaniesController_updateBrand",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Companies"]
+      }
+    },
+    "/api/companies/{companyId}/brands": {
+      "get": {
+        "operationId": "CompaniesController_listBrands",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Companies"]
+      },
+      "post": {
+        "operationId": "CompaniesController_createBrand",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Companies"]
+      }
+    },
+    "/api/social-accounts": {
+      "get": {
+        "operationId": "SocialAccountsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      },
+      "post": {
+        "operationId": "SocialAccountsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      }
+    },
+    "/api/social-accounts/{id}": {
+      "patch": {
+        "operationId": "SocialAccountsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      }
+    },
+    "/api/social-accounts/{id}/status": {
+      "patch": {
+        "operationId": "SocialAccountsController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      }
+    },
+    "/api/social-accounts/{id}/backup-admin": {
+      "patch": {
+        "operationId": "SocialAccountsController_setBackupAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      }
+    },
+    "/api/social-accounts/{id}/assignments": {
+      "get": {
+        "operationId": "SocialAccountsController_assignments",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      },
+      "post": {
+        "operationId": "SocialAccountsController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      }
+    },
+    "/api/social-accounts/{id}/assignments/{userId}": {
+      "delete": {
+        "operationId": "SocialAccountsController_unassign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["SocialAccounts"]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "operationId": "AccessGovernanceController_listUsers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["AccessGovernance"]
+      }
+    },
+    "/api/memberships": {
+      "post": {
+        "operationId": "AccessGovernanceController_grant",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["AccessGovernance"]
+      }
+    },
+    "/api/memberships/{id}": {
+      "delete": {
+        "operationId": "AccessGovernanceController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["AccessGovernance"]
+      }
+    },
+    "/api/content-categories": {
+      "get": {
+        "operationId": "ApprovalPolicyController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["ApprovalPolicy"]
+      },
+      "post": {
+        "operationId": "ApprovalPolicyController_createCategory",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["ApprovalPolicy"]
+      }
+    },
+    "/api/content-categories/{id}": {
+      "patch": {
+        "operationId": "ApprovalPolicyController_updateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["ApprovalPolicy"]
+      }
+    },
+    "/api/approval-policies": {
+      "get": {
+        "operationId": "ApprovalPolicyController_listPolicies",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["ApprovalPolicy"]
+      },
+      "put": {
+        "operationId": "ApprovalPolicyController_setPolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["ApprovalPolicy"]
+      }
+    },
+    "/api/approval-policies/{id}": {
+      "delete": {
+        "operationId": "ApprovalPolicyController_removePolicy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["ApprovalPolicy"]
+      }
+    },
+    "/api/content-items": {
+      "get": {
+        "operationId": "ContentController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Content"]
+      },
+      "post": {
+        "operationId": "ContentController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Content"]
+      }
+    },
+    "/api/content-items/{id}": {
+      "get": {
+        "operationId": "ContentController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Content"]
+      },
+      "patch": {
+        "operationId": "ContentController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Content"]
+      }
+    },
+    "/api/content-items/{id}/versions": {
+      "get": {
+        "operationId": "ContentController_versions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Content"]
+      }
+    },
+    "/api/content-items/{id}/approval": {
+      "get": {
+        "operationId": "ContentController_getApproval",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Content"]
+      }
+    },
+    "/api/content-items/{id}/submit": {
+      "post": {
+        "operationId": "ContentController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Content"]
+      }
+    },
+    "/api/approval-requests": {
+      "get": {
+        "operationId": "ApprovalsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Approvals"]
+      }
+    },
+    "/api/approval-requests/{id}/review": {
+      "post": {
+        "operationId": "ApprovalsController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Approvals"]
+      }
+    },
+    "/api/approval-requests/{id}/approve": {
+      "post": {
+        "operationId": "ApprovalsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Approvals"]
+      }
+    },
+    "/api/approval-requests/{id}/reject": {
+      "post": {
+        "operationId": "ApprovalsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Approvals"]
+      }
+    },
+    "/api/media": {
+      "post": {
+        "operationId": "MediaController_upload",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Media"]
+      }
+    },
+    "/api/media/{id}/file": {
+      "get": {
+        "operationId": "MediaController_file",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Media"]
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Notifications"]
+      }
+    },
+    "/api/notifications/unread-count": {
+      "get": {
+        "operationId": "NotificationsController_unreadCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Notifications"]
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "operationId": "NotificationsController_markAllRead",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Notifications"]
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "post": {
+        "operationId": "NotificationsController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Notifications"]
+      }
+    },
+    "/api/publications": {
+      "get": {
+        "operationId": "PublicationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Publications"]
+      }
+    },
+    "/api/publications/reconcile": {
+      "post": {
+        "operationId": "PublicationsController_reconcile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Reconciliation result. It never sends a post.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["checked", "published", "failed", "stillWaiting", "unresolvedKeys"],
+                  "properties": {
+                    "checked": {
+                      "type": "integer"
+                    },
+                    "published": {
+                      "type": "integer"
+                    },
+                    "failed": {
+                      "type": "integer"
+                    },
+                    "stillWaiting": {
+                      "type": "integer"
+                    },
+                    "scheduled": {
+                      "type": "integer",
+                      "description": "Stuck scheduled publications found queued in the engine and recorded as scheduled (H-17)."
+                    },
+                    "unresolvedKeys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["key", "state", "reason"],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": ["in_progress", "unknown"]
+                          },
+                          "publicationId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "candidateEngineOperationIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "For ambiguous_match: the engine posts to choose from when settling the key by hand."
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "ambiguous_match",
+                              "no_match",
+                              "engine_waiting",
+                              "not_resolved"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Publications"]
+      }
+    },
+    "/api/publications/reconcile-bypass": {
+      "post": {
+        "operationId": "PublicationsController_reconcileBypass",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Bypass check result: checked posts, suspected posts, and incident create/update counts. Needs incident.manage; an unsettled idempotency key that matches a post excludes it; resolved or closed incidents are not touched."
+          }
+        },
+        "tags": ["Publications"]
+      }
+    },
+    "/api/publications/stuck-keys/{key}/settle": {
+      "post": {
+        "operationId": "PublicationsController_settleStuckKey",
+        "summary": "Settle a stuck publish key by hand (H-17). Needs content.publish for the key's company.",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "<contentItemId>:<version>:<channelId>; URL-encode the colons if the client does not.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["outcome", "engineOperationId", "reason"],
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "enum": ["published"]
+                      },
+                      "engineOperationId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": ["outcome", "reason"],
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "enum": ["not_published"]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Settled. publication is the DCC record now holding the outcome (null when a not_published key had no record).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["key", "outcome", "publication"],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": ["published", "scheduled", "not_published"]
+                    },
+                    "publication": {
+                      "type": ["object", "null"],
+                      "description": "A publication, as in GET /api/publications."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad body, or the engine does not report that post id in the key's time window."
+          },
+          "403": {
+            "description": "The caller does not hold content.publish anywhere."
+          },
+          "404": {
+            "description": "No such stuck key, or it belongs to a company the caller cannot publish for (the same answer)."
+          },
+          "409": {
+            "description": "The post is on another channel, was not created through the API, is not published or queued, or belongs to another publication; or not_published while the engine holds a matching post; or the key was settled by someone else first."
+          },
+          "502": {
+            "description": "The operational engine could not be reached."
+          }
+        },
+        "tags": ["Publications"]
+      }
+    },
+    "/api/publications/{id}/cancel": {
+      "post": {
+        "operationId": "PublicationsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Publications"]
+      }
+    },
+    "/api/content-items/{id}/publish": {
+      "post": {
+        "operationId": "PublicationsController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Publications"]
+      }
+    },
+    "/api/publishing-freezes": {
+      "get": {
+        "operationId": "FreezeController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Freeze"]
+      },
+      "post": {
+        "operationId": "FreezeController_freeze",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Freeze"]
+      }
+    },
+    "/api/publishing-freezes/{id}": {
+      "delete": {
+        "operationId": "FreezeController_unfreeze",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["Freeze"]
+      }
+    },
+    "/api/engine/status": {
+      "get": {
+        "operationId": "EngineController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Engine"]
+      }
+    },
+    "/api/engine/channels": {
+      "get": {
+        "operationId": "EngineController_channels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Engine"]
+      }
+    },
+    "/api/social-accounts/{id}/engine-channel": {
+      "patch": {
+        "operationId": "EngineController_link",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Engine"]
+      }
+    },
+    "/api/inbox": {
+      "get": {
+        "operationId": "InboxController_list",
+        "summary": "Messages of the caller's companies. H-14 adds assignedTo, assignedToName, assignedAt, firstResponseAt, responseSeconds, dueAt and overdue to each message.",
+        "parameters": [
+          {
+            "name": "assignedTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unassigned",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          },
+          {
+            "name": "overdue",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Inbox"]
+      }
+    },
+    "/api/inbox/reply": {
+      "post": {
+        "operationId": "InboxController_reply",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Inbox"]
+      }
+    },
+    "/api/inbox/assignment": {
+      "put": {
+        "operationId": "InboxController_assign",
+        "summary": "Assign an inbox message to a person who may reply for its company, or clear it (H-14). Needs inbox.reply.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["socialAccountId", "engineMessageId", "assigneeUserId"],
+                "properties": {
+                  "socialAccountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "engineMessageId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "assigneeUserId": {
+                    "type": ["string", "null"],
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The assignment now in force.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "socialAccountId",
+                    "engineMessageId",
+                    "assignedTo",
+                    "assignedToName",
+                    "assignedAt"
+                  ],
+                  "properties": {
+                    "socialAccountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "engineMessageId": {
+                      "type": "string"
+                    },
+                    "assignedTo": {
+                      "type": ["string", "null"],
+                      "format": "uuid"
+                    },
+                    "assignedToName": {
+                      "type": ["string", "null"]
+                    },
+                    "assignedAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The assignee does not hold inbox.reply for the company, or the body is invalid."
+          },
+          "403": {
+            "description": "The caller cannot reply for the account's company."
+          },
+          "404": {
+            "description": "Account outside the caller's companies, or a message that is not on that account."
+          }
+        },
+        "tags": ["Inbox"]
+      }
+    },
+    "/api/inbox/assignees": {
+      "get": {
+        "operationId": "InboxController_assignees",
+        "summary": "The people a message of a company can be assigned to: holders of inbox.reply (H-14).",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignable people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["userId", "displayName"],
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "displayName": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A company the caller cannot reply for."
+          }
+        },
+        "tags": ["Inbox"]
+      }
+    },
+    "/api/inbox/settings": {
+      "get": {
+        "operationId": "InboxController_listSettings",
+        "summary": "The response-time target of each company the caller may read the inbox of (H-14). null = no target.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "One entry per company.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InboxSettings"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Inbox"]
+      },
+      "put": {
+        "operationId": "InboxController_setSettings",
+        "summary": "Set or clear (null) a company's response-time target in minutes (H-14). Needs approval_policy.manage for the company.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["companyId", "responseTargetMinutes"],
+                "properties": {
+                  "companyId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "responseTargetMinutes": {
+                    "type": ["integer", "null"],
+                    "minimum": 1,
+                    "maximum": 43200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The setting now in force.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a whole number of minutes from 1 to 43200, or null."
+          },
+          "403": {
+            "description": "The caller does not manage this company's policies."
+          },
+          "404": {
+            "description": "A company outside the caller's scope."
+          }
+        },
+        "tags": ["Inbox"]
+      }
+    },
+    "/api/incidents": {
+      "get": {
+        "operationId": "IncidentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      },
+      "post": {
+        "operationId": "IncidentsController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      }
+    },
+    "/api/incidents/{id}": {
+      "get": {
+        "operationId": "IncidentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      },
+      "patch": {
+        "operationId": "IncidentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      }
+    },
+    "/api/incident-categories": {
+      "get": {
+        "operationId": "IncidentDetailController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      },
+      "post": {
+        "operationId": "IncidentDetailController_createCategory",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      }
+    },
+    "/api/incident-categories/{id}": {
+      "patch": {
+        "operationId": "IncidentDetailController_updateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      }
+    },
+    "/api/incident-contacts": {
+      "get": {
+        "operationId": "IncidentDetailController_listContacts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      },
+      "post": {
+        "operationId": "IncidentDetailController_createContact",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      }
+    },
+    "/api/incident-contacts/{id}": {
+      "patch": {
+        "operationId": "IncidentDetailController_updateContact",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Incidents"]
+      }
+    },
+    "/api/reports/overview": {
+      "get": {
+        "operationId": "ReportsController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Reports"]
+      }
+    },
+    "/api/reports/registry-gaps": {
+      "get": {
+        "operationId": "ReportsController_registryGaps",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Reports"]
+      }
+    },
+    "/api/reports/analytics": {
+      "get": {
+        "operationId": "ReportsController_analytics",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 30
+            }
+          },
+          {
+            "name": "socialAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "publicationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Provider-native analytics results per account, with status ok, empty, missing or unavailable. An account the engine cannot answer is unavailable with a short reason; the others still answer."
+          }
+        },
+        "tags": ["Reports"]
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "operationId": "DashboardController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Dashboard"]
+      }
+    },
+    "/api/security/posture": {
+      "get": {
+        "operationId": "SecurityController_posture",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Security"]
+      }
+    },
+    "/api/audit": {
+      "get": {
+        "operationId": "AuditController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Audit"]
+      }
+    },
+    "/api/audit/export": {
+      "get": {
+        "operationId": "AuditController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Audit"]
+      }
+    },
+    "/api/audit/verify": {
+      "get": {
+        "operationId": "AuditController_verify",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": ["Audit"]
+      }
+    },
+    "/api/users/{id}/end-sessions": {
+      "post": {
+        "operationId": "AccessGovernanceController_endSessions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EndSessionsResultDto: { ended: number }"
+          }
+        },
+        "tags": ["AccessGovernance"]
+      }
+    },
+    "/api/engine/networks": {
+      "get": {
+        "operationId": "EngineController_networks",
+        "summary": "Every network DCC knows: capabilities, developer-app readiness, channels, linked accounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "EngineNetworkDto[] (see portal/contracts/src/api.ts)"
+          }
+        },
+        "tags": ["Engine"]
+      }
+    }
+  },
+  "info": {
+    "title": "DCC API",
+    "description": "",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "dcc_sid"
+      }
+    },
+    "schemas": {
+      "InboxSettings": {
+        "type": "object",
+        "required": ["companyId", "responseTargetMinutes", "updatedAt"],
+        "properties": {
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "responseTargetMinutes": {
+            "type": ["integer", "null"]
+          },
+          "updatedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

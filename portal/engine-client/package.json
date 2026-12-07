@@ -1,0 +1,23 @@
+{
+  "name": "@dcc/engine-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Provider-neutral operational-engine interface, DCC governance gate, in-memory fake and the Postiz adapter. Owner: Wren (gate and interface changes need Daniel).",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "verify:live": "tsx scripts/verify-postiz-live.ts"
+  },
+  "dependencies": {
+    "@dcc/contracts": "0.1.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.1"
+  }
+}

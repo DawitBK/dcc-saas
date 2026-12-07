@@ -1,0 +1,192 @@
+# The operational engine: Postiz at the release pinned in VERSION, for a developer computer or a test host.
+# Taken from upstream docker-compose.yaml at tag v2.25.3; every difference is listed in CUSTOMIZATIONS.md.
+#
+# Start:  docker compose -f compose.postiz.yml --env-file postiz.env up -d      (from operational-engine/)
+# Stop:   docker compose -f compose.postiz.yml --env-file postiz.env down       (add -v to also delete its data)
+#
+# Values come from postiz.env (copy postiz.env.example; never committed). The defaults below are
+# development placeholders only and must not be used on a shared host.
+name: dcc-engine
+
+services:
+  postiz:
+    # POSTIZ_IMAGE lets a computer run an image built from our engine (see CUSTOMIZATIONS.md) instead of the stock one.
+    image: ${POSTIZ_IMAGE:-ghcr.io/gitroomhq/postiz-app}:${POSTIZ_VERSION:-v2.25.3}
+    restart: unless-stopped
+    environment:
+      MAIN_URL: ${MAIN_URL:-http://localhost:4007}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4007}
+      NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:4007/api}
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET:-dev-only-not-a-secret-change-me}
+      DATABASE_URL: postgresql://postiz:${POSTIZ_DB_PASSWORD:-dev-only-password}@postiz-postgres:5432/postiz
+      REDIS_URL: redis://postiz-redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      IS_GENERAL: 'true'
+      # Only engine administrators get an account. Open it for the first account, then close it again.
+      DISABLE_REGISTRATION: ${DISABLE_REGISTRATION:-true}
+      # Engine administrators sign in through the Group SSO (W-07). Needs the engine image (the stock generic sign-in can
+      # register new accounts). Off while POSTIZ_GENERIC_OAUTH is empty. The AUTH url is opened by the browser, the TOKEN
+      # and USERINFO urls by this container. Only a person who already has an account here may enter (CUSTOMIZATIONS.md).
+      POSTIZ_GENERIC_OAUTH: ${POSTIZ_GENERIC_OAUTH:-}
+      POSTIZ_OAUTH_AUTH_URL: ${POSTIZ_OAUTH_AUTH_URL:-}
+      POSTIZ_OAUTH_TOKEN_URL: ${POSTIZ_OAUTH_TOKEN_URL:-}
+      POSTIZ_OAUTH_USERINFO_URL: ${POSTIZ_OAUTH_USERINFO_URL:-}
+      POSTIZ_OAUTH_CLIENT_ID: ${POSTIZ_OAUTH_CLIENT_ID:-}
+      POSTIZ_OAUTH_CLIENT_SECRET: ${POSTIZ_OAUTH_CLIENT_SECRET:-}
+      POSTIZ_OAUTH_SCOPES: ${POSTIZ_OAUTH_SCOPES:-openid profile email}
+      # PKCE is on (the Group SSO requires it); set to false only for an identity provider that refuses it.
+      POSTIZ_OAUTH_PKCE: ${POSTIZ_OAUTH_PKCE:-true}
+      POSTIZ_OAUTH_ALLOWED_EMAILS: ${POSTIZ_OAUTH_ALLOWED_EMAILS:-}
+      NEXT_PUBLIC_POSTIZ_OAUTH_DISPLAY_NAME: ${POSTIZ_OAUTH_DISPLAY_NAME:-Example Corp SSO}
+      # Where media files live (issue #42). local: on this engine, at FRONTEND_URL + /uploads. cloudflare: an R2 bucket (option A).
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_ACCESS_KEY: ${CLOUDFLARE_ACCESS_KEY:-}
+      CLOUDFLARE_SECRET_ACCESS_KEY: ${CLOUDFLARE_SECRET_ACCESS_KEY:-}
+      CLOUDFLARE_BUCKETNAME: ${CLOUDFLARE_BUCKETNAME:-}
+      CLOUDFLARE_BUCKET_URL: ${CLOUDFLARE_BUCKET_URL:-}
+      CLOUDFLARE_REGION: ${CLOUDFLARE_REGION:-}
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+      # Without HTTPS (a developer computer) the sign-in cookie needs this. Never set it on a real host.
+      NOT_SECURED: ${NOT_SECURED:-false}
+      X_API_KEY: ${X_API_KEY:-}
+      X_API_SECRET: ${X_API_SECRET:-}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET:-}
+      TIKTOK_CLIENT_ID: ${TIKTOK_CLIENT_ID:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      INSTAGRAM_APP_ID: ${INSTAGRAM_APP_ID:-}
+      INSTAGRAM_APP_SECRET: ${INSTAGRAM_APP_SECRET:-}
+      THREADS_APP_ID: ${THREADS_APP_ID:-}
+      THREADS_APP_SECRET: ${THREADS_APP_SECRET:-}
+      PINTEREST_CLIENT_ID: ${PINTEREST_CLIENT_ID:-}
+      PINTEREST_CLIENT_SECRET: ${PINTEREST_CLIENT_SECRET:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_BOT_TOKEN_ID: ${DISCORD_BOT_TOKEN_ID:-}
+      MASTODON_CLIENT_ID: ${MASTODON_CLIENT_ID:-}
+      MASTODON_CLIENT_SECRET: ${MASTODON_CLIENT_SECRET:-}
+      MASTODON_URL: ${MASTODON_URL:-https://mastodon.social}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      # The practice network (development and tests only, off in production): a pretend network the engine can publish to,
+      # so a post can be proven end to end without a developer app. See docs/engine/PRACTICE-NETWORK.md.
+      POSTIZ_PRACTICE_NETWORK: ${POSTIZ_PRACTICE_NETWORK:-false}
+      PRACTICE_NETWORK_URL: ${PRACTICE_NETWORK_URL:-http://practice-network:4100}
+    volumes:
+      - postiz-config:/config/
+      - postiz-uploads:/uploads/
+    ports:
+      # Loopback only: DCC reaches the engine on this computer; nobody else does.
+      # Only this computer by default. When DCC runs on ANOTHER machine, set ENGINE_BIND in postiz.env to this computer's private address
+      # (its Tailscale address, or a reserved office address) and allow only that machine to reach the port.
+      - '${ENGINE_BIND:-127.0.0.1}:${POSTIZ_PORT:-4007}:5000'
+    networks: [engine]
+    depends_on:
+      postiz-postgres: { condition: service_healthy }
+      postiz-redis: { condition: service_healthy }
+      temporal: { condition: service_started }
+
+  # Development and tests only: start with `--profile practice`. Not part of a normal start and never on a real host.
+  practice-network:
+    profiles: [practice]
+    image: node:22-alpine
+    restart: unless-stopped
+    command: node /app/server.mjs
+    working_dir: /app
+    environment:
+      PRACTICE_NETWORK_PORT: '4100'
+      PRACTICE_NETWORK_PUBLIC_URL: ${PRACTICE_NETWORK_PUBLIC_URL:-http://localhost:4100}
+    volumes:
+      - ./practice-network:/app:ro
+    ports:
+      - '127.0.0.1:${PRACTICE_NETWORK_HOST_PORT:-4100}:4100'
+    networks: [engine]
+
+  postiz-postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postiz
+      POSTGRES_PASSWORD: ${POSTIZ_DB_PASSWORD:-dev-only-password}
+      POSTGRES_DB: postiz
+    volumes:
+      - postiz-db:/var/lib/postgresql/data
+    networks: [engine]
+    healthcheck:
+      test: pg_isready -U postiz -d postiz
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  postiz-redis:
+    image: redis:7.2
+    restart: unless-stopped
+    volumes:
+      - postiz-redis:/data
+    networks: [engine]
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  temporal-elasticsearch:
+    image: elasticsearch:7.17.27
+    restart: unless-stopped
+    environment:
+      - cluster.routing.allocation.disk.threshold_enabled=true
+      - cluster.routing.allocation.disk.watermark.low=512mb
+      - cluster.routing.allocation.disk.watermark.high=256mb
+      - cluster.routing.allocation.disk.watermark.flood_stage=128mb
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+      - xpack.security.enabled=false
+    volumes:
+      - temporal-es:/usr/share/elasticsearch/data
+    networks: [engine]
+
+  temporal-postgresql:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: ${TEMPORAL_DB_PASSWORD:-dev-only-password}
+    volumes:
+      - temporal-db:/var/lib/postgresql/data
+    networks: [engine]
+
+  temporal:
+    image: temporalio/auto-setup:1.28.1
+    restart: unless-stopped
+    depends_on: [temporal-postgresql, temporal-elasticsearch]
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=${TEMPORAL_DB_PASSWORD:-dev-only-password}
+      - POSTGRES_SEEDS=temporal-postgresql
+      - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
+      - ENABLE_ES=true
+      - ES_SEEDS=temporal-elasticsearch
+      - ES_VERSION=v7
+      - TEMPORAL_NAMESPACE=default
+    volumes:
+      - ./dynamicconfig:/etc/temporal/config/dynamicconfig
+    networks: [engine]
+
+volumes:
+  postiz-config:
+  postiz-uploads:
+  postiz-db:
+  postiz-redis:
+  temporal-es:
+  temporal-db:
+
+networks:
+  engine:

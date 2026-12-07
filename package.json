@@ -1,0 +1,60 @@
+{
+  "name": "dcc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Example Corp Digital Communications Control Center (DCC)",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "portal/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @dcc/contracts && npm run build -w @dcc/engine-client && npm run build -w @dcc/backend && npm run build -w @dcc/frontend",
+    "build:packages": "npm run build -w @dcc/contracts && npm run build -w @dcc/engine-client",
+    "dev:backend": "npm run start:dev -w @dcc/backend",
+    "dev:frontend": "npm run dev -w @dcc/frontend",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck -w @dcc/contracts && npm run typecheck -w @dcc/engine-client && npm run typecheck -w @dcc/backend && npm run typecheck -w @dcc/frontend",
+    "test": "npm run test -w @dcc/contracts && npm run test -w @dcc/engine-client && npm run test -w @dcc/backend && npm run test:practice-network && npm run test:engine-apps && npm run test:deploy",
+    "test:practice-network": "node --test operational-engine/practice-network/server.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "infra:up": "docker compose --env-file .env -f infra/docker/compose.dev.yml up -d --wait",
+    "infra:down": "docker compose --env-file .env -f infra/docker/compose.dev.yml down",
+    "db:bootstrap": "node scripts/db/bootstrap.mjs",
+    "db:migrate": "npm run db:migrate -w @dcc/backend",
+    "db:seed": "npm run db:seed -w @dcc/backend",
+    "db:reset": "node scripts/db/bootstrap.mjs --reset && npm run db:migrate -w @dcc/backend && npm run db:seed -w @dcc/backend",
+    "setup": "npm install && npm run build:packages && npm run infra:up && npm run db:bootstrap && npm run db:migrate && npm run db:seed",
+    "secrets:scan": "node scripts/security/scan-secrets.mjs",
+    "mirror:db": "node scripts/run-with-env.mjs .env.mirror node scripts/db/bootstrap.mjs && node scripts/run-with-env.mjs .env.mirror npm run db:migrate -w @dcc/backend",
+    "build:mirror": "npm run build:packages && npm run build -w @dcc/backend && npm run build:mirror -w @dcc/frontend",
+    "start:mirror:backend": "node scripts/run-with-env.mjs .env.mirror node portal/backend/dist/main.js",
+    "start:mirror:frontend": "npm run start:mirror -w @dcc/frontend",
+    "dev:session": "npm run dev:session -w @dcc/backend --",
+    "verify:parity": "node scripts/verify/parity-check.mjs",
+    "audit:checkpoint": "npm run audit:checkpoint -w @dcc/backend --",
+    "idempotency:prune": "npm run idempotency:prune -w @dcc/backend --",
+    "audit:checkpoint:mirror": "node scripts/run-with-env.mjs .env.mirror node portal/backend/dist/platform/audit/checkpoint-cli.js",
+    "secrets:keygen": "npm run secrets:keygen -w @dcc/backend --",
+    "test:engine-apps": "node --test scripts/engine/engine-apps.test.mjs scripts/engine/engine-repo.test.mjs scripts/engine/verify-pin.test.mjs",
+    "engine:apps": "node scripts/engine/engine-apps.mjs",
+    "test:deploy": "node --test scripts/deploy/preflight.test.mjs scripts/deploy/start.test.mjs scripts/deploy/backup-all.test.mjs scripts/deploy/deploy.test.mjs",
+    "preflight": "node scripts/deploy/preflight.mjs",
+    "deploy:release": "node scripts/deploy/deploy.mjs",
+    "serve:supervised": "node scripts/deploy/start.mjs all",
+    "serve:stop": "node scripts/deploy/start.mjs stop",
+    "engine:repo": "node scripts/engine/engine-repo.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.73.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  }
+}

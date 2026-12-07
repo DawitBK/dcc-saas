@@ -1,0 +1,14 @@
+# Code owners are automatically requested for review. With branch protection ("Require review from Code Owners") their approval is required to merge.
+# Ownership is about REVIEW, not about who may type in a folder. The LAST matching pattern wins, so specific paths come after general ones.
+
+*                                   @DawitBK
+
+# The security-critical areas always need the owner's review.
+/portal/backend/src/platform/       @DawitBK
+/portal/backend/src/config/         @DawitBK
+/portal/backend/migrations/         @DawitBK
+/portal/contracts/src/permissions.ts @DawitBK
+/portal/engine-client/src/governed.ts @DawitBK
+/.github/                           @DawitBK
+/scripts/                           @DawitBK
+/infra/                             @DawitBK
