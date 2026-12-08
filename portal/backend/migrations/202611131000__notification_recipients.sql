@@ -1,4 +1,4 @@
--- Who must be told about an event in a company. Owner: Daniel (found in the review of 2026-11-13).
+-- Who must be told about an event in a company. Owner: Dawit (found in the review of 2026-11-13).
 --
 -- THE DEFECT THIS FIXES: the notifications service chose recipients by reading `memberships` inside the
 -- ACTOR's tenant context. Row-level security shows a company-level person only the memberships of their

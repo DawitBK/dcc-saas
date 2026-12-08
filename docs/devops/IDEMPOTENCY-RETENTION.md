@@ -1,6 +1,6 @@
 # Idempotency key retention (H-15, review point O-6)
 
-Owner: Daniel. Code: `portal/backend/src/platform/maintenance/`, migration `202611241400__idempotency_retention.sql`.
+Owner: Dawit. Code: `portal/backend/src/platform/maintenance/`, migration `202611241400__idempotency_retention.sql`.
 Test: `portal/backend/test/idempotency-retention.test.ts`.
 
 `idempotency_keys` holds one small row per publish attempt (`contentItemId:version:channelId`, a state and the engine's answer). The

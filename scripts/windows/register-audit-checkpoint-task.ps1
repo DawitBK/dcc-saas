@@ -8,7 +8,7 @@
   registers it, hidden, only while that person is signed in.
 
 .EXAMPLE
-  powershell -File scripts\windows\register-audit-checkpoint-task.ps1 -TaskName DCC-Mirror-Audit-Checkpoint -CopyDir '\\wsl.localhost\Ubuntu-24.04\home\daniel\dcc-audit-checkpoints\mirror' -KeyFile 'wsl:~/dcc-audit-checkpoints/seal.key'
+  powershell -File scripts\windows\register-audit-checkpoint-task.ps1 -TaskName DCC-Mirror-Audit-Checkpoint -CopyDir '\\wsl.localhost\Ubuntu-24.04\home\dawit\dcc-audit-checkpoints\mirror' -KeyFile 'wsl:~/dcc-audit-checkpoints/seal.key'
 #>
 param(
   [string] $TaskName = 'DCC-Audit-Checkpoint',

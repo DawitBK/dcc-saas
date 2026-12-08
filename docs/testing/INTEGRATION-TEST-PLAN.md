@@ -1,6 +1,6 @@
 # Integration test plan: web, API, SSO and engine together (L-18)
 
-Owner: Daniel. Testers: the team, then Avery with the business users ([UAT scripts](UAT-SCRIPTS.md)).
+Owner: Dawit. Testers: the team, then Avery with the business users ([UAT scripts](UAT-SCRIPTS.md)).
 
 ## What is already tested automatically, and what this plan adds
 
@@ -17,7 +17,7 @@ agreeing with the API and the database, and the real engine.
 
 ## Where and with what
 
-- **Where:** the test server (decision D-04). Until it exists: the mirror on Daniel's PC with the mirror SSO started
+- **Where:** the test server (decision D-04). Until it exists: the mirror on Dawit's PC with the mirror SSO started
   (`start-mirror-all.ps1`), which is the same shape without HTTPS.
 - **People:** one test person per role, in the test SSO, each with an authenticator app. Never real staff accounts, never
   production data. The eleven roles and the fictional companies come from `npm run db:seed`.
@@ -140,4 +140,4 @@ SSO's test people back as it found them. Its header says how to start it.
 ## What to automate next
 
 Sections B, C and D are automated at API level (above). Next: the screen half of B (labels, hidden buttons, `/dcc` links) and
-tests 18 to 23 as browser tests through the screens. Adding Playwright is a new dependency: Daniel approves it then.
+tests 18 to 23 as browser tests through the screens. Adding Playwright is a new dependency: Dawit approves it then.

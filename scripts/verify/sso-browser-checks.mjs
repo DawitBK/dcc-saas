@@ -1,5 +1,5 @@
 // Real-browser checks of DCC sign-in against a running Example Corp SSO: section A of
-// docs/testing/INTEGRATION-TEST-PLAN.md. Daniel's tool, run by hand on a DEVELOPMENT setup only.
+// docs/testing/INTEGRATION-TEST-PLAN.md. Dawit's tool, run by hand on a DEVELOPMENT setup only.
 //
 // It drives a real browser (Microsoft Edge by default) through the SSO's own pages: password, authenticator
 // code, sign in again, sign out. It uses the SSO's test people (qa.*@qa.local) and changes their two-factor

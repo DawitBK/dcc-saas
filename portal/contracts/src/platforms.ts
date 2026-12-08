@@ -74,7 +74,7 @@ export type IncidentContactChannel = (typeof INCIDENT_CONTACT_CHANNELS)[number];
 export const INCIDENT_STATUSES = ['open', 'investigating', 'resolved', 'closed'] as const;
 export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
 
-/** H-06, in-app only (Q4 of portal/backend/QUESTIONS/QUESTIONS.md - not yet decided by Daniel; this
+/** H-06, in-app only (Q4 of portal/backend/QUESTIONS/QUESTIONS.md - not yet decided by Dawit; this
  * is Harper's first-cut list, add an event here when a module needs to notify on something new). */
 export const NOTIFICATION_EVENT_TYPES = [
   'content.submitted',

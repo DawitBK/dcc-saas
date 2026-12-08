@@ -1,13 +1,13 @@
 # Deployment and rollback
 
-Owner: Daniel. **Nothing is deployed to a server yet; everything that does not need the server is built and proven (see "The tools").** The procedure below was rehearsed end to end on the mirror (this PC) on
+Owner: Dawit. **Nothing is deployed to a server yet; everything that does not need the server is built and proven (see "The tools").** The procedure below was rehearsed end to end on the mirror (this PC) on
 2026-11-14; the record is at the end. No production or live service is changed without the owner's explicit go-ahead, and
 deployments are manual (decision D-20).
 
 ## Release
 
 1. `release/x.y.z` is cut from `develop` (GIT-WORKFLOW); only fixes and documentation go in.
-2. CI green; UAT on the test environment ([UAT scripts](../testing/UAT-SCRIPTS.md)); security checks signed off by Daniel.
+2. CI green; UAT on the test environment ([UAT scripts](../testing/UAT-SCRIPTS.md)); security checks signed off by Dawit.
 3. Merge to `main`, tag `vx.y.z`.
 
 ## The tools (all in `scripts/deploy/`, each proven and tested; none prints a secret)
@@ -71,8 +71,8 @@ One command does steps 1 to 9 below, in order, and stops at the first failure: `
 
 ## Rehearsal record: mirror, 2026-11-14
 
-Environment: the mirror on Daniel's PC (`.env.mirror`: production mode, database `dccprod` on the native PostgreSQL 17, backend
-9716, web 9717 under `/dcc`). From `main` at `5b72fe2` (4 migrations applied) to the branch `chore/daniel/lead-tasks`.
+Environment: the mirror on Dawit's PC (`.env.mirror`: production mode, database `dccprod` on the native PostgreSQL 17, backend
+9716, web 9717 under `/dcc`). From `main` at `5b72fe2` (4 migrations applied) to the branch `chore/dawit/lead-tasks`.
 
 | Step                          | What happened                                                                                                                                                                                                               |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

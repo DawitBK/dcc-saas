@@ -1,8 +1,8 @@
 # Registering DCC in the test and production SSO (L-06)
 
-Owner: Daniel. **This is the procedure; it has not been carried out.** DCC is not deployed anywhere, and nothing on the live SSO
-has been touched. It is done by Daniel, on the server, on the day of the first deployment. The development version is
-[DEV-CLIENT-REGISTRATION](DEV-CLIENT-REGISTRATION.md); the mirror on Daniel's PC already has its own entry.
+Owner: Dawit. **This is the procedure; it has not been carried out.** DCC is not deployed anywhere, and nothing on the live SSO
+has been touched. It is done by Dawit, on the server, on the day of the first deployment. The development version is
+[DEV-CLIENT-REGISTRATION](DEV-CLIENT-REGISTRATION.md); the mirror on Dawit's PC already has its own entry.
 
 The SSO needs **no source change**: a new application is two JSON settings in the SSO's own environment file.
 

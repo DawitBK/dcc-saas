@@ -6,7 +6,7 @@ labels: decision
 ---
 
 **Blocks:** <!-- which tasks cannot proceed -->
-**Needed from:** <!-- Daniel / group management / IT security / legal -->
+**Needed from:** <!-- Dawit / group management / IT security / legal -->
 **Needed by:**
 
 ## The question

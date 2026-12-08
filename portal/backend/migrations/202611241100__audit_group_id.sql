@@ -1,6 +1,6 @@
 -- H-18: audit events that belong to no company (a category, a group-level role grant, an export, a denied request)
 -- used to be readable by a group-level audit.read holder of ANY group, because the table had no group column to
--- narrow them by. This adds the column, makes the hash cover it, and narrows the read policy. Owner: Daniel.
+-- narrow them by. This adds the column, makes the hash cover it, and narrows the read policy. Owner: Dawit.
 --
 -- THE HASH. audit_compute_hash gains a last field, 'group=<uuid>', which concat_ws SKIPS when the group is null.
 -- So every event written before this migration (group_id null) hashes EXACTLY as it did: no row is rewritten and

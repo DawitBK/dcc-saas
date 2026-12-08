@@ -1,4 +1,4 @@
--- Audit checkpoints (decision D-06, task L-09). Owner: Daniel.
+-- Audit checkpoints (decision D-06, task L-09). Owner: Dawit.
 --
 -- WHY: audit_verify() proves the chain is internally consistent. It cannot notice a privileged insider who
 -- switches the trigger off and rewrites EVERY row with freshly computed hashes: the forged chain is consistent

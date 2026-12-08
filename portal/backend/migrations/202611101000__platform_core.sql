@@ -1,5 +1,5 @@
 -- Platform core: Group -> Company -> Brand -> Social account, people, memberships, sessions.
--- Owner: Daniel. Domain tables (content, approvals, incidents, ...) are Harper's and go in their own migrations.
+-- Owner: Dawit. Domain tables (content, approvals, incidents, ...) are Harper's and go in their own migrations.
 
 create table groups (
   id          uuid primary key default gen_random_uuid(),

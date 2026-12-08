@@ -15,7 +15,7 @@
  *
  * `--dry-run` prints the plan and runs nothing. The checkout of the release (the tag) is done by the person before running this: this script
  * deploys the working copy it is in. `--rollback-on-failure` returns to the previous commit and rebuilds when a step AFTER the migrations fails;
- * that is safe because every migration is additive (the previous code runs on the new schema). Deployments are manual and approved by Daniel (D-20).
+ * that is safe because every migration is additive (the previous code runs on the new schema). Deployments are manual and approved by Dawit (D-20).
  */
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';

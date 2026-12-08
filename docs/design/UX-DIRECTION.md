@@ -25,7 +25,7 @@ People with several roles choose one acting role or all roles together. The role
 
 ## Dashboard and quick actions
 
-The existing dashboard is one permission-filtered home screen for all roles. Keep it that way unless Daniel confirms a separate role dashboard.
+The existing dashboard is one permission-filtered home screen for all roles. Keep it that way unless Dawit confirms a separate role dashboard.
 
 Recommended priorities:
 

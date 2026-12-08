@@ -14,7 +14,7 @@ const ORIGIN = 'http://localhost:7717';
 const UNKNOWN_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 /**
- * H-03: people and roles. Role-grant scope confirmed with Daniel: a company_admin may grant/revoke any
+ * H-03: people and roles. Role-grant scope confirmed with Dawit: a company_admin may grant/revoke any
  * company-scoped role (including another company_admin) inside their own company only, never a
  * group-level role; only a group-level permission holder can grant a group-level role. Self-grant is
  * always refused.

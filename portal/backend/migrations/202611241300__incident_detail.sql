@@ -1,4 +1,4 @@
--- Incident detail (H-06): the STRUCTURE for categories, playbooks and recovery contacts. Owner: Daniel.
+-- Incident detail (H-06): the STRUCTURE for categories, playbooks and recovery contacts. Owner: Dawit.
 --
 -- The text of section 4B of the team document is not in this repository and is not invented here: every table starts
 -- EMPTY and nothing is seeded. What is stored is entered by the Group through the API (docs/api/incidents.md,

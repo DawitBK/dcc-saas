@@ -8,18 +8,18 @@ network that shows what arrived.
 
 ## The three parts
 
-| Part                | Where                                                                                          | What it is                                                                                                                                                                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The pretend network | `operational-engine/practice-network/server.mjs`                                               | A tiny Node server (no dependencies, in memory): accounts, posts (now or scheduled), delete, comments, direct messages with replies, analytics. A web page at `http://localhost:4100/` shows every post. Tests: `npm run test:practice-network` (part of `npm test`). |
-| The channel type    | the engine `DawitBK/postiz-app`, branch `feat/daniel/practice-network`: `practice.provider.ts` | A Postiz channel type "Practice network". It is registered only when `POSTIZ_PRACTICE_NETWORK=true`, and it talks to `PRACTICE_NETWORK_URL`.                                                                                                                          |
-| The DCC side        | `DCC_ENGINE_PRACTICE_NETWORK_PLATFORM` in `.env`, and `practicePlatform` in `PostizEngine`     | A practice channel has no DCC platform. This setting makes it count as one platform (for example `linkedin`) so an account registered as that platform can be linked and published to. Refused in production.                                                         |
+| Part                | Where                                                                                         | What it is                                                                                                                                                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The pretend network | `operational-engine/practice-network/server.mjs`                                              | A tiny Node server (no dependencies, in memory): accounts, posts (now or scheduled), delete, comments, direct messages with replies, analytics. A web page at `http://localhost:4100/` shows every post. Tests: `npm run test:practice-network` (part of `npm test`). |
+| The channel type    | the engine `DawitBK/postiz-app`, branch `feat/dawit/practice-network`: `practice.provider.ts` | A Postiz channel type "Practice network". It is registered only when `POSTIZ_PRACTICE_NETWORK=true`, and it talks to `PRACTICE_NETWORK_URL`.                                                                                                                          |
+| The DCC side        | `DCC_ENGINE_PRACTICE_NETWORK_PLATFORM` in `.env`, and `practicePlatform` in `PostizEngine`    | A practice channel has no DCC platform. This setting makes it count as one platform (for example `linkedin`) so an account registered as that platform can be linked and published to. Refused in production.                                                         |
 
 ## Start it
 
 1. Build the engine image from the engine branch (about 15 minutes, 7 GB; Docker Desktop needs 8 GB of memory), as in
    `operational-engine/CUSTOMIZATIONS.md`:
    `docker build -f Dockerfile.dev --build-arg NEXT_PUBLIC_VERSION=v2.25.3 -t dcc-postiz:practice-1 .` in the engine clone, on the
-   branch `feat/daniel/practice-network`.
+   branch `feat/dawit/practice-network`.
    **If you silenced the editor's red lines in the engine** by adding `"ignoreDeprecations": "6.0"` to its tsconfig files (VS Code's TypeScript 6
    complains about options the engine's TypeScript 5.5.4 accepts), take that line out before the build, or the build fails with an invalid-value
    error: `git checkout -- tsconfig.base.json apps/backend/tsconfig.json libraries/nestjs-libraries/tsconfig.lib.json` in the engine clone. The lines
@@ -66,7 +66,7 @@ Proven on 2026-11-25: the record. A governed publish, a scheduled post and a can
 through DCC and a real Postiz built from the engine, and the post arrived on the pretend network; the inbox works too (a fan's comment and direct message
 shown in DCC, replies from DCC landing on the network under the right comment and in the right conversation): 16 of 16 checks, also after a restart of the
 pretend network. Connecting a channel through the engine's own screen was **proven on 2026-11-27** (record, `scripts/verify/engine-connect-channel.mjs`): the same 16 of 16 and 6 of 6 checks pass against a channel made that way. Not proven: a real network, the inbox readers of the real networks, a post that
-carries a picture. The engine branch `feat/daniel/practice-network` carries the inbox ([ENGINE-API](ENGINE-API.md)).
+carries a picture. The engine branch `feat/dawit/practice-network` carries the inbox ([ENGINE-API](ENGINE-API.md)).
 
 ## Notes added 2026-11-29
 

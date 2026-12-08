@@ -23,7 +23,7 @@
   Where the result is appended.
 
 .EXAMPLE
-  powershell -File scripts\windows\run-audit-checkpoint.ps1 -CopyDir '\\wsl.localhost\Ubuntu-24.04\home\daniel\dcc-audit-checkpoints\mirror' -KeyFile 'wsl:~/dcc-audit-checkpoints/seal.key' -LocalDir 'C:\DCC-DATA\audit-checkpoints'
+  powershell -File scripts\windows\run-audit-checkpoint.ps1 -CopyDir '\\wsl.localhost\Ubuntu-24.04\home\dawit\dcc-audit-checkpoints\mirror' -KeyFile 'wsl:~/dcc-audit-checkpoints/seal.key' -LocalDir 'C:\DCC-DATA\audit-checkpoints'
 #>
 param(
   [string] $EnvName = '.env.mirror',

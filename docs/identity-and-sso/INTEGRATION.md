@@ -1,6 +1,6 @@
 # Identity and SSO integration
 
-Owner: Daniel. Code: `portal/backend/src/platform/auth/`. Decision: [ADR-0003](../architecture/decisions/ADR-0003-oidc-server-sessions.md).
+Owner: Dawit. Code: `portal/backend/src/platform/auth/`. Decision: [ADR-0003](../architecture/decisions/ADR-0003-oidc-server-sessions.md).
 
 ## Who does what
 
@@ -84,4 +84,4 @@ and the action then worked.
   return to another address. On one address (mirror, production: `/dcc` and `/sso` on the same host) it does not apply. The fix
   belongs in the SSO (allow the registered post-sign-out addresses of its clients on that page); it is reported to the SSO's owner.
 - Production client registration: the procedure is written, not carried out ([PRODUCTION-CLIENT-REGISTRATION](PRODUCTION-CLIENT-REGISTRATION.md)).
-- Mapping directory groups to DCC companies, if the Group wants that instead of manual assignment (decision for Avery/Daniel).
+- Mapping directory groups to DCC companies, if the Group wants that instead of manual assignment (decision for Avery/Dawit).

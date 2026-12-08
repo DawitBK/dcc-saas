@@ -57,16 +57,16 @@ Which of these Postiz itself requests (read in the engine, `facebook.provider.ts
 1. A **Meta developer account** and a **developer app** of type Business.
 2. A **business portfolio** (Business Manager) for the Group, with the app connected to it. Business Verification is done there by **an admin of the business**.
 3. **Business Verification:** needed only if the app needs **Advanced Access**, i.e. if people **without a role** on the app (or on the business that claims it) will grant permissions.
-   Meta's own page does not list the documents; it points to the Business Help Center "About Business Verification". **Tell Daniel: this needs company documents.**
+   Meta's own page does not list the documents; it points to the Business Help Center "About Business Verification". **Tell Dawit: this needs company documents.**
 4. **App Review:** every Page permission needs App Review **once the app is live for people without a role**. Meta tests the app itself; if Meta cannot reach the app to test it,
    the whole submission is rejected. Our Postiz is not reachable from outside (by design), which matters here.
 
-### Open question for Daniel (could save weeks)
+### Open question for Dawit (could save weeks)
 
 DCC only connects **the Group's own Pages**, and only **engine admins** connect them inside Postiz. Meta says that in Development Mode an app can use any permission
 for people who **have a role on the app**, and that Advanced Access is needed only for people **without** one.
 If every person who connects a Group Page is given a role on the app (or in the Group's business portfolio), **Standard Access may be enough, without App Review
-or Business Verification.** This is a reading of the documents, **not tested**. To decide with Daniel, then prove with the test Page:
+or Business Verification.** This is a reading of the documents, **not tested**. To decide with Dawit, then prove with the test Page:
 
 - Does a Development-Mode app keep working for months for posting to our own Pages?
 - Can we give the engine admins app roles without sharing personal Facebook accounts in a way the Group does not accept?
@@ -86,7 +86,7 @@ or Business Verification.** This is a reading of the documents, **not tested**. 
 ## Security signals the network exposes
 
 - Page roles and task changes are visible in the Page settings and the business portfolio. Whether any of this is readable through the API: **not checked yet**.
-- Until checked, treat it as **manual review**: a monthly check of who has a role on each Group Page (to agree with Daniel).
+- Until checked, treat it as **manual review**: a monthly check of who has a role on each Group Page (to agree with Dawit).
 
 ## Sources (read 2026-11-14)
 

@@ -2,7 +2,7 @@
   "name": "@dcc/backend",
   "version": "0.1.0",
   "private": true,
-  "description": "DCC governance API (NestJS modular monolith). Platform code in src/platform is Daniel's; business modules in src/modules are Harper's.",
+  "description": "DCC governance API (NestJS modular monolith). Platform code in src/platform is Dawit's; business modules in src/modules are Harper's.",
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",

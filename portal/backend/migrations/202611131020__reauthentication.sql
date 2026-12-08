@@ -1,4 +1,4 @@
--- Re-authentication for sensitive actions (task L-07). Owner: Daniel.
+-- Re-authentication for sensitive actions (task L-07). Owner: Dawit.
 --
 -- A session can live for hours. Before a sensitive action (granting a role, lifting a publishing freeze,
 -- exporting the audit trail) DCC wants proof that the person at the keyboard signed in a short while ago,

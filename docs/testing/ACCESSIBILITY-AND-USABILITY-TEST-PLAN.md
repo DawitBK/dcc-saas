@@ -1,6 +1,6 @@
 # Accessibility and usability test plan (L-19)
 
-Owner: Daniel. Screens: Riley. Test users: recruited by Avery. Target: WCAG 2.2 level AA, usable at phone width, usable by a
+Owner: Dawit. Screens: Riley. Test users: recruited by Avery. Target: WCAG 2.2 level AA, usable at phone width, usable by a
 first-time user without training for the three everyday tasks.
 
 **State on 2026-11-14: not run.** The plan is ready; it starts when the first real screens are connected to the API (R-06).
@@ -28,7 +28,7 @@ These need no test users. Riley runs them before asking for review; the reviewer
 | 14  | Text is not built into images; every text is in the page so it can be translated to Amharic later                                                       | search the code for text inside images or fixed strings in logic |
 
 Automatic tools find about a third of problems. Use the browser's Lighthouse accessibility report on each screen as a first
-pass, never as proof. Adding an automated checker to CI is a new dependency: ask Daniel when there are screens to check.
+pass, never as proof. Adding an automated checker to CI is a new dependency: ask Dawit when there are screens to check.
 
 Screen readers to test with: NVDA with Firefox or Chrome on Windows (what staff have); TalkBack on an Android phone.
 

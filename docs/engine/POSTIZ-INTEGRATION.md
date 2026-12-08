@@ -1,6 +1,6 @@
 # Postiz integration
 
-Owner: Wren (analysis, adapter, tests); Daniel approves the approach and reviews the gate.
+Owner: Wren (analysis, adapter, tests); Dawit approves the approach and reviews the gate.
 Code: `portal/engine-client/`. Decision: [ADR-0006](../architecture/decisions/ADR-0006-postiz-separate-service.md).
 Pinned version: **v2.25.3** (`operational-engine/VERSION`). Licence: AGPL-3.0, see [POSTIZ-LICENSING-AGPL](POSTIZ-LICENSING-AGPL.md).
 
@@ -59,7 +59,7 @@ only after signature/secret verification is added.
 
 The raw engine accepts only an `ApprovedPublishRequest`, a branded type that only the gate can create (compile-time guard).
 
-**What the gate cannot stop:** a person with an account in the Postiz UI can post there directly. Required controls (Wren with Daniel):
+**What the gate cannot stop:** a person with an account in the Postiz UI can post there directly. Required controls (Wren with Dawit):
 no end-user Postiz accounts (engine admins only, behind VPN/allow-list); `DISABLE_REGISTRATION` on; the API key held only by the DCC server;
 Postiz not reachable from user networks; admin sign-in through the SSO if Postiz's generic OAuth supports it (to verify); and a
 **reconciliation job** (task W-05/H-06) comparing Postiz's posts with DCC's authorised records and raising an incident for any post DCC did not authorise.

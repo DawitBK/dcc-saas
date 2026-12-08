@@ -1,6 +1,6 @@
 # The engine's inbox API (W-08)
 
-Stock Postiz has no inbox. Our engine (`DawitBK/postiz-app`, branch `feat/daniel/practice-network`) adds two endpoints to the public API, behind the
+Stock Postiz has no inbox. Our engine (`DawitBK/postiz-app`, branch `feat/dawit/practice-network`) adds two endpoints to the public API, behind the
 same API key as the rest. DCC reads them through `PostizEngine.listInbox` and `replyToMessage` (`portal/engine-client`); DCC itself stores no
 message text (see [the inbox API](../api/inbox.md)).
 

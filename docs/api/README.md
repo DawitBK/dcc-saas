@@ -32,7 +32,7 @@ Conventions: errors are `{statusCode, error, message, requestId}`; validation er
 - [Security posture](security.md)
 - [Audit trail](audit.md)
 
-## Contract: "sign in again" for sensitive actions (owner: Daniel)
+## Contract: "sign in again" for sensitive actions (owner: Dawit)
 
 Seven routes need a sign-in at the SSO that is at most 15 minutes old:
 
@@ -66,7 +66,7 @@ the API sends. A plain 401 without a `code` still means the session has ended.
 To make another route sensitive: add `@RequireRecentAuth()` under its `@RequirePermission(...)`, add it to the table above,
 and tell Riley. Details: [identity and SSO](../identity-and-sso/INTEGRATION.md#re-authentication-for-sensitive-actions).
 
-## Contract: requests the page makes by itself (owner: Daniel)
+## Contract: requests the page makes by itself (owner: Dawit)
 
 The session ends after `SESSION_IDLE_MINUTES` without activity (30 by default). A request the web app makes **on its own**, with
 nobody doing anything (today: the notification bell counting unread items once a minute), must not count as activity, or a tab

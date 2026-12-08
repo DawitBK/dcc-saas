@@ -1,6 +1,6 @@
 # Audit trail
 
-Owner: Daniel. Code: `portal/backend/migrations/202611101020__audit.sql`, `202611131010__audit_checkpoint.sql`,
+Owner: Dawit. Code: `portal/backend/migrations/202611101020__audit.sql`, `202611131010__audit_checkpoint.sql`,
 `portal/backend/src/platform/audit/`. Tests: `portal/backend/test/audit.test.ts`, `audit-checkpoint.test.ts`.
 
 ## What is recorded today
@@ -107,7 +107,7 @@ How it holds together:
 
 **Schedule (to set up on the server, with the backup):** `write` once a day after the evening backup, `verify` once a day before
 it and at every phase gate. A `verify` that fails is a **security incident**, not a maintenance task: stop, keep the copy, tell
-Daniel and the Group CTO.
+Dawit and the Group CTO.
 
 **What is proven and what is not.** Proven by tests against real PostgreSQL: a full consistent rewrite and a removal of the
 newest events both pass `audit_verify()` and fail `verify`; an edited, dropped or re-sealed line is noticed. Run for real on the

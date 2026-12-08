@@ -1,6 +1,6 @@
 # Database
 
-Owner: Daniel (platform tables, roles, conventions) and Harper (domain tables). PostgreSQL 16+ (developed on 17).
+Owner: Dawit (platform tables, roles, conventions) and Harper (domain tables). PostgreSQL 16+ (developed on 17).
 Decision: [ADR-0005](../architecture/decisions/ADR-0005-kysely-sql-migrations.md).
 
 ## Roles

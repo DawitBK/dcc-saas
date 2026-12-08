@@ -1,6 +1,6 @@
 # Bypass prevention and reconciliation design (W-05)
 
-**Owner:** Wren · **Status:** design for Daniel's review; backend implementation belongs to Harper (H-11).
+**Owner:** Wren · **Status:** design for Dawit's review; backend implementation belongs to Harper (H-11).
 
 ## Controls that prevent bypass
 
@@ -19,13 +19,13 @@ DCC already has **on-request reconciliation** for recorded publications with an 
 3. Recheck expected `pending`/`scheduled` publications as the existing on-request flow does. Update state and audit the reconciliation result. Do not treat a missing or not-yet-final Postiz record as proof that a publish failed.
 4. Make repeated scans idempotent: the same unexpected engine post must update the existing incident rather than create a stream of duplicates. Record scan time and failures so an unavailable engine is visible as a failed check, not a clean result.
 
-The current adapter exposes Postiz's engine post ID, channel, state, publish date and release URL. The current DCC publication record also has its engine operation ID and channel relationship. Harper should confirm the incident fields, deduplication key, job trigger/cadence and audit event before implementing H-11. The network post ID is not currently exposed in `EnginePost`; preserving it would improve evidence and later cross-checking, but changing the shared engine type needs Daniel's review.
+The current adapter exposes Postiz's engine post ID, channel, state, publish date and release URL. The current DCC publication record also has its engine operation ID and channel relationship. Harper should confirm the incident fields, deduplication key, job trigger/cadence and audit event before implementing H-11. The network post ID is not currently exposed in `EnginePost`; preserving it would improve evidence and later cross-checking, but changing the shared engine type needs Dawit's review.
 
 ## Posts made directly on a social network
 
 A Postiz-only scan cannot see an action made directly in Facebook, LinkedIn, Instagram, YouTube, TikTok or X. Detection needs a separate network-level read path for each network: enumerate recent posts from the connected page/account using the official API, then match the network post ID to a DCC-authorized publication. If a network post has no DCC match, create the same kind of suspected-bypass incident and retain its network ID, account, timestamp and URL.
 
-This is **not available in the current adapter**. The stock Postiz public API returns Postiz posts, not a complete feed of all posts made on each network; network APIs have different permissions, limits and review requirements. Do not claim coverage until the relevant developer app, read permission and real test channel have proven the feed. Mark a network as “not monitored” where the API cannot provide it, and tell Daniel/Harper which account and permission are needed. Avery's account inventory determines which networks/accounts to prioritize. A network webhook can accelerate detection only after its authentication/signature is validated; it does not replace periodic comparison.
+This is **not available in the current adapter**. The stock Postiz public API returns Postiz posts, not a complete feed of all posts made on each network; network APIs have different permissions, limits and review requirements. Do not claim coverage until the relevant developer app, read permission and real test channel have proven the feed. Mark a network as “not monitored” where the API cannot provide it, and tell Dawit/Harper which account and permission are needed. Avery's account inventory determines which networks/accounts to prioritize. A network webhook can accelerate detection only after its authentication/signature is validated; it does not replace periodic comparison.
 
 ## Settling stuck publish keys
 
@@ -35,13 +35,13 @@ This is **not available in the current adapter**. The stock Postiz public API re
 - **`unknown`:** keep the key blocked while checking Postiz and, where available, the social-network feed. If one matching post is found, record it as the outcome and mark the key `done`. If evidence proves the engine rejected the request or no post could have been accepted, mark the publication failed and release the key through an audited resolution. If the evidence is incomplete or multiple candidates match, leave it unknown and escalate; do not send again.
 - Record the resolver, timestamp, evidence and reason for every manual resolution. Only a narrowly authorized operational role should perform it; the audit must be in the same transaction as the DCC state change.
 
-The adapter currently lists state and timing but not post text or a stable request-correlation value, so a request with no saved operation ID cannot always be matched uniquely. Before automatic settlement, Wren and Harper need to agree on a correlation field or a safe candidate-matching method, and Daniel must review any shared engine-interface change. Keep unresolved keys blocked until that exists.
+The adapter currently lists state and timing but not post text or a stable request-correlation value, so a request with no saved operation ID cannot always be matched uniquely. Before automatic settlement, Wren and Harper need to agree on a correlation field or a safe candidate-matching method, and Dawit must review any shared engine-interface change. Keep unresolved keys blocked until that exists.
 
 ## Review and coordination
 
 **For Harper:** confirm the scheduled-job owner/cadence, incident type and deduplication key, company scoping, and the controlled resolution path for `in_progress`/`unknown` keys (H-11).
 
-**For Daniel:** approve the prevention controls, alerting/escalation policy, network-level monitoring scope, and any change needed to expose the network post ID or correlation data. No backend implementation should begin until this design is reviewed.
+**For Dawit:** approve the prevention controls, alerting/escalation policy, network-level monitoring scope, and any change needed to expose the network post ID or correlation data. No backend implementation should begin until this design is reviewed.
 
 ## Review of 2026-11-23 (lead)
 

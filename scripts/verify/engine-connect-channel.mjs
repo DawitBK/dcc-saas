@@ -2,7 +2,7 @@
  * Connects a PRACTICE channel through the publishing engine's own web screen, as the engine administrator would:
  * sign in to Postiz, press "Add Channel", choose "Practice network", type a handle, press "Connect".
  * Development only: the practice channel type exists only in the image built from the engine branch
- * `feat/daniel/practice-network`, started with POSTIZ_PRACTICE_NETWORK=true and the `practice` compose profile
+ * `feat/dawit/practice-network`, started with POSTIZ_PRACTICE_NETWORK=true and the `practice` compose profile
  * (docs/engine/PRACTICE-NETWORK.md).
  *
  *   PLAYWRIGHT_FROM=<folder with node_modules/playwright-core> \

@@ -1,6 +1,6 @@
 # Threat model (STRIDE)
 
-Owner: Daniel. Scope: the DCC portal and its boundary with the SSO and Postiz. Reviewed at each phase gate and before the
+Owner: Dawit. Scope: the DCC portal and its boundary with the SSO and Postiz. Reviewed at each phase gate and before the
 penetration test ([review log](#review-log) at the end). This is a design-level model for a public repository: it contains no
 live infrastructure facts.
 
@@ -26,7 +26,7 @@ the audit trail; session cookies; the Postiz API key; connected-account tokens (
 | T11 | **Elevation of privilege**: company admin grants themselves group rights                                            | policy and role-scope constraint refuse it; self-grant refused; tested                                                                                                                 | removing the last group administrator is not refused yet (H-08)                                                                                                                                                                                                                                                                   |
 | T12 | **Elevation of privilege**: privileged DB insider rewrites audit                                                    | **audit checkpoints**: a full consistent rewrite and a removal of events are detected (tested against real PostgreSQL)                                                                 | the copy must live where the database administrators cannot write, and the daily job must exist: both need the test server (D-04). Until then the control is built but not in force                                                                                                                                               |
 | T13 | **Elevation of privilege**: compromised SSO client secret                                                           | secret only in the server environment file; rotation procedure written                                                                                                                 | none known                                                                                                                                                                                                                                                                                                                        |
-| T14 | **Supply chain**: malicious dependency, compromised Postiz image                                                    | npm audit (0 findings on 2026-11-14), Dependabot, lockfile, pinned Postiz version                                                                                                      | image provenance review before production (Daniel, per proposal)                                                                                                                                                                                                                                                                  |
+| T14 | **Supply chain**: malicious dependency, compromised Postiz image                                                    | npm audit (0 findings on 2026-11-14), Dependabot, lockfile, pinned Postiz version                                                                                                      | image provenance review before production (Dawit, per proposal)                                                                                                                                                                                                                                                                   |
 | T15 | **Webhook abuse** (if enabled): forged status events                                                                | not enabled; Postiz webhooks need a public HTTPS URL                                                                                                                                   | must add signature/secret verification before enabling; polling is the baseline                                                                                                                                                                                                                                                   |
 | T16 | Social platform limits or account takeover at the network                                                           | out of DCC's control; documented in integrations                                                                                                                                       | native 2FA and backup administrators per account (onboarding checklist)                                                                                                                                                                                                                                                           |
 | T17 | **Elevation of privilege**: an unattended or hijacked session grants roles, lifts a freeze or takes the audit trail | re-authentication: those actions need a sign-in at the SSO under 15 minutes old; the SSO is asked to authenticate now and DCC checks `auth_time` is fresh (tested)                     | proven in a real browser 2026-11-14; the web app must handle the `reauth_required` answer (R-07)                                                                                                                                                                                                                                  |
@@ -35,7 +35,7 @@ the audit trail; session cookies; the Postiz API key; connected-account tokens (
 
 ## Review log
 
-### 2026-11-14, gate M0 (foundation), by Daniel
+### 2026-11-14, gate M0 (foundation), by Dawit
 
 Reviewed with the backend modules merged (review) and the mirror
 rehearsal done ([record](../devops/DEPLOYMENT-AND-ROLLBACK.md)).
@@ -50,7 +50,7 @@ rehearsal done ([record](../devops/DEPLOYMENT-AND-ROLLBACK.md)).
 - **Not assessed, by design, until there is something to assess:** the Postiz deployment and its administrator access, the
   network integrations, the production server, HTTPS and the Apache route.
 
-### 2026-11-25, gate M3 (foundation in the test environment, the mirror), by Daniel
+### 2026-11-25, gate M3 (foundation in the test environment, the mirror), by Dawit
 
 The test environment is the mirror (decision D-28). Reviewed against what was run for real on 2026-11-24 and 2026-11-25
 (sign-in and mirror record, return trip and mirror pass).

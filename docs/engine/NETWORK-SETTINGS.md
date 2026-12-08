@@ -1,12 +1,12 @@
 # Network settings still to be filled in
 
-Owner: Wren · Written: 2026-11-18 · Directions from Daniel on issues #36 to #43
+Owner: Wren · Written: 2026-11-18 · Directions from Dawit on issues #36 to #43
 
-Daniel's rule: **if a value is not decided yet, do not wait.** Build so the value is a setting, and fill it in when it arrives.
+Dawit's rule: **if a value is not decided yet, do not wait.** Build so the value is a setting, and fill it in when it arrives.
 This page lists every such value for the engine, where it goes, and who brings it. **No real value is ever written here or in Git.**
 Real values go only in `operational-engine/postiz.env` on the engine computer (never committed) or in the network's own developer console.
 
-## Phases (Daniel, #36 and #41)
+## Phases (Dawit, #36 and #41)
 
 | Network   | Phase | URL-confirmed entries in current workbook (2026-11-18) |
 | --------- | ----- | ------------------------------------------------------ |
@@ -24,15 +24,15 @@ They matter for limits: for example LinkedIn's Development tier allows 100 calls
 
 | Setting                                                                                                            | Where it goes                                                                  | Decided?                                              | Who brings it                                  | Issue    |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------- | -------- |
-| `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`                                                                           | `postiz.env` (already read by `compose.postiz.yml`)                            | test app: Wren; real app: no                          | Wren (test), Daniel                            | #38      |
-| Meta business portfolio and its admin                                                                              | Meta Business Suite (not a file)                                               | no                                                    | Avery asks, Daniel                             | #38      |
-| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`                                                                     | `postiz.env`                                                                   | no: new app, not submitted yet                        | Daniel                                         | #37      |
+| `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`                                                                           | `postiz.env` (already read by `compose.postiz.yml`)                            | test app: Wren; real app: no                          | Wren (test), Dawit                             | #38      |
+| Meta business portfolio and its admin                                                                              | Meta Business Suite (not a file)                                               | no                                                    | Avery asks, Dawit                              | #38      |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`                                                                     | `postiz.env`                                                                   | no: new app, not submitted yet                        | Dawit                                          | #37      |
 | LinkedIn company details (legal name, registered address, website, privacy page, business email, Page super admin) | the LinkedIn application form, see `docs/integrations/linkedin-application.md` | no                                                    | Avery collects                                 | #37      |
 | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`                                                                       | `postiz.env` (already read by `compose.postiz.yml`)                            | no                                                    | owner of the Google project                    | #39      |
 | YouTube consent-screen mode: **Internal** (if the Group uses Google Workspace) or **External, in production**      | Google Cloud console, OAuth consent screen                                     | deferred; keep the choice open and do not block setup | Avery finds out; configure at app registration | #39      |
 | Google account that owns the Google Cloud project                                                                  | Google Cloud console                                                           | no                                                    | Avery finds out                                | #39      |
-| Public address of media files                                                                                      | `FRONTEND_URL` in `postiz.env` (see below)                                     | direction: option B, final later                      | Daniel, with the test server                   | #42      |
-| `STORAGE_PROVIDER` (`local` or `cloudflare`) and `CLOUDFLARE_*`                                                    | `postiz.env` (passed through by `compose.postiz.yml`)                          | `local` until #42 is final                            | Daniel                                         | #42      |
+| Public address of media files                                                                                      | `FRONTEND_URL` in `postiz.env` (see below)                                     | direction: option B, final later                      | Dawit, with the test server                    | #42      |
+| `STORAGE_PROVIDER` (`local` or `cloudflare`) and `CLOUDFLARE_*`                                                    | `postiz.env` (passed through by `compose.postiz.yml`)                          | `local` until #42 is final                            | Dawit                                          | #42      |
 | X, TikTok credentials                                                                                              | `postiz.env`                                                                   | later phase                                           | —                                              | #36, #41 |
 
 ### YouTube: what the mode changes (#39)
@@ -51,10 +51,10 @@ network for a picture is **`FRONTEND_URL` + `/uploads/...`**. So the media addre
 address. For each option of #42:
 
 - **A (Cloudflare R2):** `STORAGE_PROVIDER=cloudflare` and its six `CLOUDFLARE_*` values in `postiz.env` (`compose.postiz.yml` passes them through
-  since 2026-11-18; before, it fixed `local`). Settings only, no code change. Needs an outside Cloudflare account: Daniel decides.
+  since 2026-11-18; before, it fixed `local`). Settings only, no code change. Needs an outside Cloudflare account: Dawit decides.
 - **B (only `/uploads` public behind Apache):** set `FRONTEND_URL` to the public HTTPS name, and let Apache pass only `/uploads/` to the internet.
   Settings and Apache only. Side effect: Postiz's own pages then also use that name (they stay closed, because Apache blocks every other path).
 - **C (upload instead of an address):** a code change in the engine. Not planned.
 
-If Daniel prefers the media address to be **separate** from Postiz's own address, that is a small change in the engine (a new optional setting,
+If Dawit prefers the media address to be **separate** from Postiz's own address, that is a small change in the engine (a new optional setting,
 defaulting to today's behaviour). Not done: ask first.

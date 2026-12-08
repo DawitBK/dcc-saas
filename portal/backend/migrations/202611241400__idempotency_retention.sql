@@ -1,4 +1,4 @@
--- H-15 (review point O-6): a retention rule for idempotency_keys. Owner: Daniel.
+-- H-15 (review point O-6): a retention rule for idempotency_keys. Owner: Dawit.
 --
 -- The table is small and the rows are evidence, so NOTHING runs by itself: an operator runs
 -- `npm run idempotency:prune` (dry run unless --apply). This function is what the command calls.

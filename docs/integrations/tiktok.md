@@ -28,7 +28,7 @@ Nothing below has been tested yet. No passwords, keys or tokens are ever written
 
 **Every TikTok post is a video or photos.** Text-only publish cannot post to TikTok; media upload (W-06) is a precondition.
 **Inbox risk:** the docs read offer no comment or message API. Whether another TikTok product (for example TikTok's business APIs) offers it for our
-accounts is **not checked yet**. This is the highest inbox risk of the six networks. Report to Daniel in W-08.
+accounts is **not checked yet**. This is the highest inbox risk of the six networks. Report to Dawit in W-08.
 
 ## What we must ask permission for
 
@@ -49,7 +49,7 @@ accounts is **not checked yet**. This is the highest inbox risk of the six netwo
    the publish button; a **commercial content** disclosure (off by default, with "Your brand" / "Branded content" choices); a preview; no added
    watermarks; content sent only after explicit consent.
    **These affect DCC, not only Postiz:** in DCC the approver approves the content, but TikTok wants these choices made in the posting screen. How
-   DCC's content and approval screens capture them (Riley, Harper) and whether the auditor accepts it is a question for Daniel.
+   DCC's content and approval screens capture them (Riley, Harper) and whether the auditor accepts it is a question for Dawit.
 4. Photo posts are pulled by TikTok from a **verified domain or URL prefix**, so the media must sit on a public address we own. Same problem as Instagram.
 
 ## Cost and limits

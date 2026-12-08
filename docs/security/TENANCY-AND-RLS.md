@@ -1,6 +1,6 @@
 # Tenancy and row-level security
 
-Owner: Daniel. Code: `portal/backend/migrations/202611101010__rls_and_grants.sql`, `portal/backend/src/platform/tenancy/tenant-db.ts`.
+Owner: Dawit. Code: `portal/backend/migrations/202611101010__rls_and_grants.sql`, `portal/backend/src/platform/tenancy/tenant-db.ts`.
 Tests: `portal/backend/test/tenant-isolation.test.ts` (15 attacks against real PostgreSQL).
 
 ## The model
