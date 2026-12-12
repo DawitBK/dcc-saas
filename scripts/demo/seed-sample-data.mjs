@@ -16,7 +16,10 @@
  * Safe to run twice: what exists is kept; content is added only to a company that has none.
  */
 import { createHash, randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
 import pg from 'pg';
+
+const guard = createRequire(import.meta.url)('../db/guard-lib.cjs');
 
 const say = (line) => process.stdout.write(`${line}\n`);
 const stop = (line) => {
@@ -196,6 +199,10 @@ async function api(who, method, path, body, tolerate = []) {
 
 async function main() {
   await db.connect();
+  const countsBefore = await guard.rowCounts(db);
+  say(
+    `Database "${database}" on ${guard.hostOf(ownerUrl)}: ${guard.totalOf(countsBefore)} rows before.`,
+  );
   const slug = process.env.DCC_DEFAULT_GROUP_SLUG ?? 'examplecorp';
   const group = await db.query(
     `insert into groups (name, slug) values ('Example Corp', $1)
@@ -379,7 +386,8 @@ async function main() {
   await db.query(
     `delete from sessions where user_id in (select id from users where idp_subject like 'sample:%')`,
   );
-  say(`Sample data ready in "${database}":`);
+  say(`Sample data ready in "${database}". Rows before -> after:
+${guard.formatDiff(countsBefore, await guard.rowCounts(db))}`);
   for (const line of report) say(`  ${line}`);
   say(
     '  5 content categories, approval rules for crisis (two people) and financial (executive only)',

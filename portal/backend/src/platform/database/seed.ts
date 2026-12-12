@@ -6,13 +6,25 @@ const root = resolve(__dirname, '..', '..', '..', '..', '..');
 if (!process.env.DCC_ENV_FILE && existsSync(resolve(root, '.env')))
   process.loadEnvFile(resolve(root, '.env'));
 
+/** The shared guard (plain CommonJS in scripts/db; docs/devops/DESTRUCTIVE-SCRIPTS.md). */
+interface Guard {
+  environmentOf(env: NodeJS.ProcessEnv): string;
+  isProtected(env: NodeJS.ProcessEnv, database: string): boolean;
+  databaseOf(url: string): string;
+  hostOf(url: string): string;
+  rowCounts(client: pg.Client): Promise<Record<string, number>>;
+  formatDiff(before: Record<string, number>, after: Record<string, number>): string;
+}
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const guard = require(resolve(root, 'scripts', 'db', 'guard-lib.cjs')) as Guard;
+
 /**
  * Safe DEVELOPMENT seed. It creates the group and clearly fictional demo companies ("Demo Company A/B/C",
  * the placeholders used in the proposal's mock-up). It contains NO real subsidiary, brand, account or
  * employee data: that comes from the onboarding process, never from a seed.
  * Runs as the owner role (the runtime role cannot insert groups).
  */
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production' || guard.environmentOf(process.env) === 'production') {
   console.error('Refusing to seed in production.');
   process.exit(1);
 }
@@ -21,11 +33,24 @@ if (!url) {
   console.error('Missing DCC_MIGRATE_DATABASE_URL. Copy .env.example to .env.');
   process.exit(1);
 }
+// The mirror (or any database called *prod*) holds data that matters: the demo companies go in only when the database is named.
+const databaseName = guard.databaseOf(url);
+if (
+  guard.isProtected(process.env, databaseName) &&
+  process.env.I_UNDERSTAND_THIS_SEEDS_SAMPLE_DATA !== databaseName
+) {
+  console.error(
+    `Refusing to seed the protected database "${databaseName}". Set I_UNDERSTAND_THIS_SEEDS_SAMPLE_DATA=${databaseName} to confirm.`,
+  );
+  process.exit(1);
+}
 
 async function main() {
   const client = new pg.Client({ connectionString: url });
   await client.connect();
   try {
+    const before = await guard.rowCounts(client);
+    console.log(`seed: database "${databaseName}" on ${guard.hostOf(url!)}`);
     const slug = process.env.DCC_DEFAULT_GROUP_SLUG ?? 'examplecorp';
     const group = await client.query<{ id: string }>(
       `insert into groups (name, slug) values ('Example Corp', $1)
@@ -54,7 +79,8 @@ async function main() {
         [company.rows[0]!.id, brand.rows[0]!.id, `${name} (demo account)`, `@${companySlug}`],
       );
     }
-    console.log(`seed: group "${slug}" with 3 demo companies ready`);
+    console.log(`seed: group "${slug}" with 3 demo companies ready. Rows before -> after:
+${guard.formatDiff(before, await guard.rowCounts(client))}`);
   } finally {
     await client.end();
   }

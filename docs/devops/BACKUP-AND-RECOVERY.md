@@ -46,7 +46,7 @@ expected. Then compare row counts with the source.
 
 Rehearsed again on 2026-11-14 on development data: restored into `dcc_restore_check`, audit head equal to the manifest (event 17,
 same hash), chain verified, row counts of users, memberships, companies and social accounts equal to the source. The script refuses to restore over the configured live database unless you set
-`DCC_RESTORE_OVER_LIVE=yes` deliberately. A real recovery: stop the API, take a safety backup of what is there, restore into a new database,
+`DCC_RESTORE_OVER_LIVE=yes` deliberately; it also refuses a target that already holds tables, and on production, the mirror or a `*prod*` database it needs `I_UNDERSTAND_THIS_DESTROYS=<target>` (platform guard: [DESTRUCTIVE-SCRIPTS](DESTRUCTIVE-SCRIPTS.md)). It prints the target's row counts before and after. A real recovery: stop the API, take a safety backup of what is there, restore into a new database,
 verify, switch the connection, start, check `/api/health/ready` and sign in.
 
 ## After a restore
@@ -57,3 +57,7 @@ verify, switch the connection, start, check `/api/health/ready` and sign in.
 ## Rehearsal of 2026-11-29: the new scheduled backup, restored
 
 `scripts/deploy/backup-all.mjs` was run against the mirror database (`dccprod`, native PostgreSQL 17), and the dump was restored with `scripts/db/restore.mjs` into a scratch database on the development server (a different server and version of the host, same PostgreSQL major). Result: **0 restore errors** (restoring twice into the same scratch database makes "already exists" errors: always restore into a new database), `audit_verify()` true, the audit head equal to the manifest (event 239, the same hash), and the row counts of users (25), social accounts (12), content items (35) and publications (14) equal to the source. The media folder copy was made beside the dump. The scratch database was dropped afterwards. **Still not rehearsed:** a restore on the live server, and a restore of the media folder into a running system.
+
+## Backup coverage on the live server (checked 2026-12-09)
+
+DCC's database (`dccprod`) is backed up by DCC's **own** scheduled task, `DCC-Backup` (every 4 hours, `scripts/deploy/backup-all.mjs`, registered by `scripts/windows/register-dcc-tasks.ps1`), into `B:\EXAMPLECORP-BACKUP\dcc\db`, with the media folder beside it and `last-success.txt`. It is **not** part of the company platform's daily set: `deploy\backup-all.ps1` in the root repository names only GMS, SSO and DMS, so DCC has no dated `daily\<date>\` set, no `MANIFEST.json` entry and no seven-set rotation, and `deploy\restore-from-backup.ps1` does not know it. Two things are in **no** backup: the settings `B:\EXAMPLECORP-CONFIG\dcc\.env.production`, and the key ring `keys.json` with `audit-seal.key` (the encrypted values in a restored database cannot be read without the key ring). The owner's weekly copy of `B:\EXAMPLECORP-BACKUP` carries the dumps, because the folder is inside it. What the root repository's script should add is listed in the report of 2026-12-09; the root repository is changed by its own owner, not from here.

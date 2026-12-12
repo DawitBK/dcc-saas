@@ -1,7 +1,7 @@
 # Bluesky (no developer app): the first account to connect
 
 **Status: run end to end on 2026-11-30 and 2026-12-01 on a developer PC** (a real text post, a real picture). A video was refused by Bluesky until the account's e-mail is verified (step 1).
-What DCC does with it: text up to 300 characters, up to 4 pictures or one video. DCC cannot read or moderate replies on Bluesky (the engine has no inbox for it); a person does that on bsky.app.
+What DCC does with it: text up to 300 characters (Bluesky counts graphemes, so an emoji or a letter with an accent counts as one), up to 4 pictures or one video (a post carries pictures or a video, not both). DCC cannot read or moderate replies on Bluesky (the engine has no inbox for it); a person does that on bsky.app.
 
 ## You need
 
@@ -31,6 +31,15 @@ What DCC does with it: text up to 300 characters, up to 4 pictures or one video.
 | "Blocked IP" in an older engine                                | Engine older than the 2026-12-01 fix                                                                                | Run the image named in `ENGINE-PIN`                                |
 | Published in DCC but not on Bluesky                            | Only possible with a DCC older than 2026-12-01                                                                      | Update DCC: it now waits for the engine's own answer               |
 | Several failed attempts then "fetch failed"                    | The laptop lost its internet for a moment                                                                           | Wait; publish again                                                |
+
+## Limits (Bluesky's own)
+
+- **Text:** 300 graphemes.
+- **Pictures:** up to 4 in the classic picture post that DCC sends (Bluesky's app now also has a gallery of up to 10, which DCC does not use). The Bluesky app limits one picture to 2,000,000 bytes (about 2 MB). A larger picture may be refused; shrink it first.
+- **Video:** up to 10 minutes and 300 MB (both raised in 2026; the size was 100 MB before June), and **the account's e-mail must be verified** (step 1). In 2024 Bluesky also set a daily cap of 25 videos or 10 GB per account; it said it might change that.
+- **Documents and audio files:** Bluesky has no such attachment. DCC refuses them for Bluesky before sending.
+
+Checked 2026-12-12 against Bluesky's own sources: [Bluesky app code, limits](https://github.com/bluesky-social/social-app/blob/main/src/lib/constants.ts) (300 graphemes, 2,000,000 bytes per picture, 10 minutes, 300 MB) and [composer](https://github.com/bluesky-social/social-app/blob/main/src/view/com/composer/state/composer.ts) (4 pictures, 10 in a gallery, pictures and video exclusive); the announcements by [@bsky.app on 2026-08-25 (10-minute video)](https://bsky.app/profile/bsky.app/post/3mtwf7gxkwc2r) and [on 2026-06-04 (300 MB)](https://bsky.app/profile/bsky.app/post/3mni6hmaff22u); [Bluesky's video announcement of 2024-09-11](https://bsky.social/about/blog/09-11-2024-video) (verified e-mail, daily cap); [@bsky.app on 2024-05-27](https://bsky.app/profile/bsky.app/post/3ktikspd7wi24) (app passwords can be given "Access to DMs"); [Posting via the Bluesky API](https://atproto.com/blog/create-post) (log in with the handle and an app password at `bsky.social`).
 
 ## After the demo
 

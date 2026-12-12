@@ -60,6 +60,8 @@ The SSO needs **no source change**: a new application is two JSON settings in th
    sign-in, and grants every other role inside DCC. **The SSO platform administrator cannot be granted an application role**: that
    person is named in `DCC_PLATFORM_OWNER_EMAILS` in DCC's server environment file instead (see DEV-CLIENT-REGISTRATION, step 5).
 
+   **Entitle the platform administrator's own account for DCC at the same time** (SSO console, App access). The first App access grant to anyone writes an entitlement row for `dcc`, and an application with any entitlement row is shown on the launcher only to the groups that hold one: with no row it is open to every signed-in person, with one row it is hidden from everyone else, the administrator included. On the first live deployment (2026-11-30) the tile vanished for the owner for exactly this reason and was restored by hand with a direct database insert that left no audit entry. Do it in the console so it is audited.
+
 8. **Start DCC and verify, in this order:**
 
    | Check                                                                    | Expected                                                       |
