@@ -34,6 +34,10 @@ const TEXT = {
     n === 0 ? `No misses in ${month}.` : `${n} ${n === 1 ? 'miss' : 'misses'} in ${month}.`,
   partial:
     'One of the two figures could not be read. The column shows a dash where the figure is missing, not a zero.',
+  noneRead:
+    'Neither figure could be read. The columns show a dash, not a zero: nothing is known about this month.',
+  inboxFailed: 'The inbox figures could not be loaded',
+  approvalsFailed: 'The approval figures could not be loaded',
 };
 
 /** This month as the company counts it (company time), `YYYY-MM`: the same on every computer, and the month the report itself uses. */
@@ -103,8 +107,8 @@ export function ResponseMisses() {
           )}
         </FormField>
       </div>
-      <ErrorBox error={inbox.error} loading />
-      <ErrorBox error={approvals.error} loading />
+      <ErrorBox error={inbox.error} title={TEXT.inboxFailed} loading />
+      <ErrorBox error={approvals.error} title={TEXT.approvalsFailed} loading />
       {failed && (
         <p>
           <button type="button" className="btn btn-outline" onClick={reloadAll}>
@@ -137,7 +141,11 @@ export function ResponseMisses() {
               { header: TEXT.emergency, cell: (row) => show(emergencyFor(row.companyId)) },
             ]}
           />
-          {failed && <small className="hint">{TEXT.partial}</small>}
+          {failed && (
+            <small className="hint">
+              {inbox.error && approvals.error ? TEXT.noneRead : TEXT.partial}
+            </small>
+          )}
         </>
       )}
     </SectionPanel>

@@ -420,6 +420,8 @@ describe('integration plan B: the API, the contracts and the database agree', ()
           'POST /api/auth/backchannel-logout',
           'GET /api/health/live',
           'GET /api/health/ready',
+          // Premortem PM-13: the uptime monitor asks whether the engine answers, with no sign-in and no detail in the answer.
+          'GET /api/health/engine',
           'GET /api/metrics',
         ].sort(),
       );

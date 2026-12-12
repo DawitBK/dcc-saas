@@ -100,5 +100,8 @@ export const NOTIFICATION_EVENT_TYPES = [
   'publication.removed',
   'publication.correction_requested',
   'alert.delivery_failed',
+  'engine.down',
+  'engine.recovered',
+  'account.channel_lost',
 ] as const;
 export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];

@@ -30,6 +30,7 @@ import {
   INCIDENT_STATUS,
   PLATFORM_LABELS,
   PUBLICATION_STATUS,
+  publicationStatus,
 } from '@/lib/labels';
 import { useAction, useApiData, type ApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
@@ -447,9 +448,9 @@ export function PublicationsTab({ account }: { account: SocialAccountDto }) {
     {
       id: 'status',
       header: TEXT.pubStatus,
-      sortValue: (row) => PUBLICATION_STATUS[row.status].label,
-      exportValue: (row) => PUBLICATION_STATUS[row.status].label,
-      cell: (row) => <StatusChip status={PUBLICATION_STATUS[row.status]} />,
+      sortValue: (row) => publicationStatus(row).label,
+      exportValue: (row) => publicationStatus(row).label,
+      cell: (row) => <StatusChip status={publicationStatus(row)} />,
     },
     {
       id: 'requested',

@@ -392,6 +392,42 @@ describe('inbox routing: responders, automatic assignment, claim (Round 3)', () 
       }
     });
 
+    it('keeps a responder who left the company in the list, unable to reply, instead of dropping them (found in a browser pass)', async () => {
+      await resetWork();
+      expect(
+        (
+          await setResponders('managerA', f.companyA, [
+            { user: 'writerA', kind: 'primary', languages: ['en'] },
+            { user: 'writer2A', kind: 'backup', languages: ['en'] },
+          ])
+        ).status,
+      ).toBe(200);
+      const saved = await query(
+        `select user_id, group_id, company_id, role, source from memberships where user_id = $1 and company_id = $2`,
+        [users.writer2A, f.companyA],
+      );
+      await query(`delete from memberships where user_id = $1 and company_id = $2`, [
+        users.writer2A,
+        f.companyA,
+      ]);
+      try {
+        const list = await json(
+          await send('GET', `/api/inbox/responders?companyId=${f.companyA}`, 'managerA'),
+        );
+        expect(list).toHaveLength(2);
+        const gone = list.find((r: any) => r.userId === users.writer2A);
+        expect(gone.canReply).toBe(false);
+        expect(gone.displayName).toMatch(/^Person /);
+        expect(list.find((r: any) => r.userId === users.writerA).canReply).toBe(true);
+      } finally {
+        for (const m of saved)
+          await query(
+            `insert into memberships (user_id, group_id, company_id, role, source) values ($1, $2, $3, $4, $5)`,
+            [m.user_id, m.group_id, m.company_id, m.role, m.source],
+          );
+      }
+    });
+
     it('another company cannot read or change the list (404), and its own people cannot be put on it', async () => {
       await resetWork();
       await setResponders('managerA', f.companyA, [

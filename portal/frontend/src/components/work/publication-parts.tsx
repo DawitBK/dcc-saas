@@ -6,7 +6,7 @@ import { ErrorBox } from '@/components/error-box';
 import { Callout, DescriptionList, Timeline, type TimelineItem } from '@/components/kit/parts';
 import { Drawer } from '@/components/kit/drawer';
 import { formatDateTime, shortId } from '@/lib/format';
-import { PLATFORM_LABELS, PUBLICATION_STATUS } from '@/lib/labels';
+import { PLATFORM_LABELS, publicationStatus } from '@/lib/labels';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { isRemoved, recordOf } from '@/lib/removal';
@@ -166,7 +166,7 @@ export function PublicationFacts({
       items={[
         {
           label: TEXT.status,
-          value: <StatusChip status={PUBLICATION_STATUS[publication.status]} />,
+          value: <StatusChip status={publicationStatus(publication)} />,
           hint: publicationMeaning(publication),
         },
         { label: TEXT.company, value: companyName(publication.companyId) },
@@ -262,7 +262,7 @@ export function PublicationDrawer({
   return (
     <Drawer
       title={TEXT.title(name)}
-      subtitle={PUBLICATION_STATUS[publication.status].label}
+      subtitle={publicationStatus(publication).label}
       onClose={onClose}
       footer={
         <>

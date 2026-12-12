@@ -7,6 +7,7 @@ import {
   MIN_REMOVAL_REASON_LENGTH,
   RemovePublicationRequest,
   ROLE_LABELS,
+  SEVERITY_SEV,
   type CorrectionResultDto,
   type IncidentDto,
   type PublicationDto,
@@ -19,7 +20,7 @@ import { Callout } from '@/components/kit/parts';
 import { useToast } from '@/components/toast';
 import { apiSend } from '@/lib/browser-api';
 import { fieldErrorsFromApi, type FieldErrors, validate } from '@/lib/forms';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, shortId } from '@/lib/format';
 import { correctionsOf, isRemoved, recordOf } from '@/lib/removal';
 import { useAction, useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
@@ -200,7 +201,7 @@ function IncidentField({
           <option value="">{TEXT.incidentNone}</option>
           {open.map((incident) => (
             <option key={incident.id} value={incident.id}>
-              {incident.title}
+              {SEVERITY_SEV[incident.severity]}: {incident.title} ({shortId(incident.id)})
             </option>
           ))}
         </select>

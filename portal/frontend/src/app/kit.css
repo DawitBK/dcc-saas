@@ -74,6 +74,13 @@
   overflow-x: auto;
   border-bottom: 1px solid var(--k-border);
 }
+/* On a phone every tab stays in view (wrapped) instead of sitting in a scrolling strip that hides one under the edge. */
+@media (max-width: 640px) {
+  .kit-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
 .kit-tab {
   display: inline-flex;
   align-items: center;

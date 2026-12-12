@@ -68,6 +68,23 @@ export const PUBLICATION_STATUS: Record<PublicationStatus | 'removed', StatusLab
   removed: { label: 'Removed', tone: 'red' },
 };
 
+/**
+ * The label of a publication as a person should read it (premortem PM-15): a post the practice engine took says so, in every place a status
+ * is shown, so nobody takes "Published" on a practice account for a post that reached a real network.
+ */
+export function publicationStatus(publication: {
+  status: PublicationStatus | 'removed';
+  practice?: boolean;
+}): StatusLabel {
+  const plain = PUBLICATION_STATUS[publication.status];
+  if (!publication.practice) return plain;
+  if (publication.status === 'published')
+    return { label: 'Practice: not sent to any network', tone: 'gray' };
+  if (publication.status === 'scheduled')
+    return { label: 'Practice: scheduled, will not be sent', tone: 'gray' };
+  return plain;
+}
+
 export const ACCOUNT_STATUS: Record<SocialAccountStatus, StatusLabel> = {
   active: { label: 'Active', tone: 'green' },
   needs_attention: { label: 'Needs attention', tone: 'amber' },
@@ -169,6 +186,9 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   'publication.removed': 'Published post removed',
   'publication.correction_requested': 'Correction of a published post asked for',
   'alert.delivery_failed': 'An alert could not be delivered',
+  'account.channel_lost': 'An account lost its connection to the engine',
+  'engine.down': 'The publishing engine is not answering',
+  'engine.recovered': 'The publishing engine answers again',
 };
 
 /** What each role is for, in one plain sentence (the role's name itself is `ROLE_LABELS` in the contracts). */

@@ -26,7 +26,7 @@ import {
   parseCompanyInput,
 } from '@dcc/contracts';
 import { formatDateTime } from '@/lib/format';
-import { PLATFORM_LABELS, PUBLICATION_STATUS } from '@/lib/labels';
+import { PLATFORM_LABELS, publicationStatus } from '@/lib/labels';
 import { networkWarnings } from '@/lib/networks';
 import { useAction, useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
@@ -272,8 +272,7 @@ export function PublishDialog({
                   tone={result.status === 'failed' ? 'danger' : 'warn'}
                   title={publicationResultTitle(result)}
                 >
-                  <StatusChip status={PUBLICATION_STATUS[result.status]} />{' '}
-                  {publicationMeaning(result)}
+                  <StatusChip status={publicationStatus(result)} /> {publicationMeaning(result)}
                 </Callout>
                 {result.error && (
                   <div>
@@ -319,8 +318,8 @@ export function PublishDialog({
                           </strong>{' '}
                           {state.existing ? (
                             <StatusChip
-                              label={`Already ${PUBLICATION_STATUS[state.existing.status].label.toLowerCase()}`}
-                              tone={PUBLICATION_STATUS[state.existing.status].tone}
+                              label={`Already ${publicationStatus(state.existing).label.toLowerCase()}`}
+                              tone={publicationStatus(state.existing).tone}
                             />
                           ) : (
                             <StatusChip label={readiness.label} tone={readiness.tone} />

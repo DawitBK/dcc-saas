@@ -19,7 +19,7 @@ export class EngineController {
   /** Which engine is behind DCC, whether it was verified against a live service, what it can do. */
   @Get('engine/status')
   @RequirePermission('account.read')
-  status(): EngineStatusDto {
+  status(): Promise<EngineStatusDto> {
     return this.engine.status();
   }
 

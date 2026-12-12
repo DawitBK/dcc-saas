@@ -4,6 +4,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
+import { ContentService } from '../src/modules/content/content.service';
 import { SessionService } from '../src/platform/auth/session.service';
 import { listenForTests, ownerUrl, resetTestDatabase, seedFixture, type Fixture } from './helpers';
 
@@ -182,6 +183,51 @@ describe('content drafting and versions (H-04 part 1)', () => {
       ),
     );
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+  });
+
+  it("two saves that overlap: the second is refused even when the first finishes between the second's stale check and its version number", async () => {
+    // The race above hits a window of a few milliseconds and passes on a quiet machine (it failed in CI with [200, 200]): both saves read the
+    // post's current version before either committed, so both passed the stale-edit check, and the second then numbered its version after the
+    // first's and stacked on it. Here the window is held open: the first save is paused, inside its transaction, right after it has read
+    // the post, and the second runs to the end meanwhile.
+    const created = await json(
+      await send('POST', '/api/content-items', 'creatorB', {
+        companyId: f.companyB,
+        body: 'Version one.',
+        targetAccountIds: [f.accountB],
+      }),
+    );
+    const service = app.get(ContentService) as unknown as {
+      groupIdOf: (...args: unknown[]) => Promise<unknown>;
+    };
+    const original = service.groupIdOf;
+    let paused = false;
+    service.groupIdOf = async function (this: unknown, ...args: unknown[]) {
+      if (!paused) {
+        paused = true;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+      return original.apply(this, args);
+    };
+    try {
+      const slow = send('PATCH', `/api/content-items/${created.id}`, 'creatorB', {
+        body: 'Slow save.',
+        expectedVersionId: created.currentVersionId,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const fast = send('PATCH', `/api/content-items/${created.id}`, 'creatorB', {
+        body: 'Fast save.',
+        expectedVersionId: created.currentVersionId,
+      });
+      const results = await Promise.all([slow, fast]);
+      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      const versions = await json(
+        await call(`/api/content-items/${created.id}/versions`, 'creatorB'),
+      );
+      expect(versions.map((v: any) => v.versionNumber).sort()).toEqual([1, 2]);
+    } finally {
+      service.groupIdOf = original;
+    }
   });
 
   it('a draft needs at least one target account', async () => {

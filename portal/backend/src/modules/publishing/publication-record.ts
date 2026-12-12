@@ -1,4 +1,4 @@
-import type { PublicationRecordDto } from '@dcc/contracts';
+import { isPracticeOperation, type PublicationRecordDto } from '@dcc/contracts';
 
 /** The columns of a publication the API sends (Round 3 added the removal facts). */
 export const PUBLICATION_COLUMNS = [
@@ -57,6 +57,7 @@ export const toPublicationDto = (r: PublicationRow): PublicationRecordDto => ({
   requestedBy: r.requested_by,
   approvedBy: r.approved_by,
   engineOperationId: r.engine_operation_id,
+  practice: isPracticeOperation(r.engine_operation_id),
   externalPostUrl: r.external_post_url,
   status: r.status as PublicationRecordDto['status'],
   error: r.error,

@@ -55,7 +55,8 @@ const TEXT = {
     'Use this only when the post cannot wait for the normal approval. You approve it alone, you write down why, and a second approver must confirm it within 24 hours. Everything is recorded.',
   emergencyReason: 'Why is this an emergency?',
   emergencyHint: (n: number) => `At least ${n} characters. This is kept in the record.`,
-  emergencyCount: (n: number, min: number) => `${n} of ${min} characters`,
+  emergencyCount: (n: number, min: number) =>
+    n >= min ? `${n} characters` : `${n} characters, ${min - n} more needed`,
   emergencyConfirmTitle: 'Approve this post in an emergency?',
   emergencyConfirmBody:
     'The post becomes approved straight away and can be published. A second approver is asked to confirm within 24 hours, and the management is told now.',

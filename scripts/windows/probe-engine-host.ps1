@@ -5,6 +5,7 @@
    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\probe-engine-host.ps1 -DataDrive B
  Why these checks: the engine is nine containers (Postiz, its PostgreSQL, Redis, Temporal with its own PostgreSQL and Elasticsearch).
  It measured 2.35 GiB at rest with no channels and needs at least 8 GB for the machine's share (docs/engine/POSTIZ-SSO-AND-HOST-SIZING.md).
+ It also checks disk encryption (BitLocker) and that the computer does not sleep or shut when the lid closes on mains power (premortem PM-18).
 #>
 param(
   [string]$DataDrive = 'B',
@@ -72,6 +73,36 @@ foreach ($p in $Ports) {
   foreach ($line in ($excluded -split "`n")) {
     if ($line -match '^\s*(\d+)\s+(\d+)') { if ($p -ge [int]$Matches[1] -and $p -le [int]$Matches[2]) { Say 'FAIL' ("Port {0} is inside a Windows reserved range ({1}-{2})" -f $p, $Matches[1], $Matches[2]) } }
   }
+}
+
+# PM-18: the engine holds the access tokens of every connected network. A laptop that is lost, stolen or repaired must not hand them over, and a
+# machine that goes to sleep or shuts when the lid closes stops publishing. Both are read-only checks; reading BitLocker needs an administrator.
+$sysDrive = $env:SystemDrive
+$locked = $null
+try { $locked = Get-BitLockerVolume -MountPoint $sysDrive -ErrorAction Stop } catch { }
+if ($locked) {
+  if ($locked.ProtectionStatus -eq 'On') { Say 'PASS' ("Disk encryption: BitLocker is on for {0}" -f $sysDrive) }
+  else { Say 'FAIL' ("Disk encryption: BitLocker is OFF for {0}. The engine keeps every network's access token on this disk: switch it on (Settings > Privacy and security > Device encryption) and keep the recovery key off this computer." -f $sysDrive) }
+} else {
+  Say 'WARN' 'Disk encryption: could not be read. Run this script as an administrator, or check Settings > Privacy and security > Device encryption by hand.'
+}
+function ReadPowerValue($sub, $setting) {
+  $out = (& powercfg.exe /query SCHEME_CURRENT $sub $setting 2>$null) -join "`n"
+  if ($out -match 'Current AC Power Setting Index:\s*0x([0-9a-fA-F]+)') { return [Convert]::ToInt64($Matches[1], 16) }
+  return $null
+}
+# Sleep after N seconds on mains power (0 = never).
+$sleepAc = ReadPowerValue 'SUB_SLEEP' 'STANDBYIDLE'
+if ($null -eq $sleepAc) { Say 'INFO' 'Power: the sleep setting could not be read' }
+elseif ($sleepAc -eq 0) { Say 'PASS' 'Power: the computer never sleeps on mains power' }
+else { Say 'FAIL' ("Power: the computer sleeps after {0} minutes on mains power. A sleeping engine publishes nothing: set Sleep to Never." -f [math]::Round($sleepAc / 60)) }
+# What closing the lid does on mains power (0 = nothing, 1 = sleep, 2 = hibernate, 3 = shut down). Only a laptop has a lid.
+$hasBattery = [bool](Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
+if ($hasBattery) {
+  $lid = ReadPowerValue 'SUB_BUTTONS' 'LIDACTION'
+  if ($null -eq $lid) { Say 'INFO' 'Power: the lid setting could not be read' }
+  elseif ($lid -eq 0) { Say 'PASS' 'Power: closing the lid does nothing on mains power' }
+  else { Say 'FAIL' 'Power: closing the lid puts the computer to sleep or shuts it down on mains power. Set "When I close the lid" to Do nothing.' }
 }
 
 $envFile = 'B:\EXAMPLECORP-CONFIG\dcc\.env.production'

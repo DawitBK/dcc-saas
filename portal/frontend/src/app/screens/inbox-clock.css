@@ -70,3 +70,18 @@
   color: #f2d9a8;
   border-left-color: #d29a3a;
 }
+
+/* The message and the proposed reply are what a person reads and decides on: readable size (the 11px post preview is for a mock-up of a post). */
+.reply-card {
+  padding: 14px;
+}
+.reply-card .preview-body,
+.message-card .preview-body {
+  font-size: 14px;
+}
+.reply-card p strong {
+  font-size: 14px;
+}
+.reply-card .hint {
+  font-size: 12px;
+}

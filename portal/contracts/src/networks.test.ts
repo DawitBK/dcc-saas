@@ -4,6 +4,8 @@ import {
   SOCIAL_PLATFORMS,
   checkPostForAccounts,
   checkPostForNetwork,
+  networkTextLength,
+  accountLinkWarnings,
   defaultNetworkSettings,
   normalizeNetworkSettings,
   networkAcceptance,
@@ -39,11 +41,15 @@ describe('the registry of networks', () => {
 });
 
 describe('checkPostForNetwork', () => {
-  it('accepts a short text on X and refuses 281 characters, counting a letter or an emoji as one', () => {
+  it('accepts 280 Latin letters on X and refuses 281; an emoji counts twice there, so 140 fit and 141 do not', () => {
     expect(checkPostForNetwork('x', 'a'.repeat(280), [])).toEqual([]);
-    const problems = checkPostForNetwork('x', '😀'.repeat(281), []);
+    expect(checkPostForNetwork('x', 'a'.repeat(281), []).map((p) => p.code)).toEqual([
+      'text_too_long',
+    ]);
+    expect(checkPostForNetwork('x', '😀'.repeat(140), [])).toEqual([]);
+    const problems = checkPostForNetwork('x', '😀'.repeat(141), []);
     expect(problems.map((p) => p.code)).toEqual(['text_too_long']);
-    expect(problems[0]!.message).toContain('1 character too long');
+    expect(problems[0]!.message).toContain('2 characters too long');
   });
 
   it('asks Instagram for a picture or a video, YouTube for a video, and nothing of Facebook', () => {
@@ -385,5 +391,62 @@ describe('checkPostForAccounts (the list that keeps "Submit for review" shut)', 
       ...checkPostForNetwork('x', 'a'.repeat(300), []),
       ...normalizeNetworkSettings('x', defaultNetworkSettings('x')).problems,
     ]);
+  });
+});
+
+describe('how each network counts a post (premortem PM-16)', () => {
+  // 140 Amharic letters is 280 on X: its limit. One more is refused there, while Bluesky (counted one by one) takes it.
+  const amharic = (n: number) => 'ሰላም'.repeat(Math.ceil(n / 3)).slice(0, n);
+
+  it('X counts every Ethiopic letter twice, so an Amharic post over 140 letters is refused there only', () => {
+    expect(networkTextLength('x', amharic(140))).toBe(280);
+    expect(checkPostForNetwork('x', amharic(140), [])).toEqual([]);
+    expect(checkPostForNetwork('x', amharic(141), []).map((p) => p.code)).toEqual([
+      'text_too_long',
+    ]);
+    expect(checkPostForNetwork('bluesky', amharic(141), [])).toEqual([]);
+    expect(networkTextLength('bluesky', amharic(141))).toBe(141);
+  });
+
+  it('X counts Latin letters once, an emoji twice and every link as 23, however long the link is', () => {
+    expect(networkTextLength('x', 'a'.repeat(280))).toBe(280);
+    expect(checkPostForNetwork('x', 'a'.repeat(281), []).map((p) => p.code)).toEqual([
+      'text_too_long',
+    ]);
+    expect(networkTextLength('x', 'Hi 😀')).toBe(3 + 2);
+    expect(networkTextLength('x', 'https://example.org/a/very/long/path?with=query&and=more')).toBe(
+      23,
+    );
+    expect(networkTextLength('x', 'See https://a.co/x')).toBe(4 + 23);
+  });
+
+  it('every other network still counts one letter, one emoji as one', () => {
+    for (const p of SOCIAL_PLATFORMS.filter((n) => n !== 'x'))
+      expect(networkTextLength(p, 'ሰላም 😀')).toBe(5);
+  });
+});
+
+describe('the public link of an account (premortem PM-08)', () => {
+  it('names a Facebook personal profile or unnamed page link, and accepts a named Page', () => {
+    expect(
+      accountLinkWarnings('facebook', 'https://www.facebook.com/profile.php?id=100012345'),
+    ).toHaveLength(1);
+    expect(
+      accountLinkWarnings('facebook', 'https://m.facebook.com/people/Some-One/100012345/'),
+    ).toHaveLength(1);
+    expect(accountLinkWarnings('facebook', 'https://www.facebook.com/ExampleCorpGroup')).toEqual(
+      [],
+    );
+  });
+
+  it('warns when the link is on another network, says nothing when empty, and never judges a Mastodon server', () => {
+    expect(accountLinkWarnings('x', 'https://www.facebook.com/ExampleCorpGroup')[0]).toContain(
+      'not on X',
+    );
+    expect(accountLinkWarnings('x', 'https://twitter.com/examplecorp')).toEqual([]);
+    expect(accountLinkWarnings('instagram', '')).toEqual([]);
+    expect(accountLinkWarnings('instagram', null)).toEqual([]);
+    expect(accountLinkWarnings('facebook', 'not a link')).toEqual([]);
+    expect(accountLinkWarnings('mastodon', 'https://mastodon.social/@examplecorp')).toEqual([]);
   });
 });

@@ -483,7 +483,7 @@ export function InboxScreen() {
             <EmptyState title={TEXT.select}>{TEXT.selectBody}</EmptyState>
           ) : (
             <>
-              <div className="preview-card" style={{ marginBottom: 14 }}>
+              <div className="preview-card message-card" style={{ marginBottom: 14 }}>
                 <div className="preview-body" style={{ whiteSpace: 'pre-wrap' }}>
                   {selected.text}
                 </div>

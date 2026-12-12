@@ -681,6 +681,33 @@ export function textLength(text: string): number {
   return [...text.trim()].length;
 }
 
+/** X (twitter-text, config v3): a letter counts 1 or 2, and a link always counts 23 however long it is. */
+const X_LINK = /https?:\/\/[^\s]+/g;
+const X_LINK_WEIGHT = 23;
+const xWeight = (codePoint: number): number =>
+  codePoint <= 4351 ||
+  (codePoint >= 8192 && codePoint <= 8205) ||
+  (codePoint >= 8208 && codePoint <= 8223) ||
+  (codePoint >= 8242 && codePoint <= 8247)
+    ? 1
+    : 2;
+
+/**
+ * How long the text is the way THIS network counts it against its limit (premortem PM-16). Most networks count one letter as one; X gives
+ * two to every letter outside the Latin range (Ethiopic, Arabic, Chinese, emoji) and 23 to every link, so an Amharic post of 200 letters
+ * is 400 on X and is refused there. Counting the plain way would let DCC approve a post the network then rejects.
+ */
+export function networkTextLength(platform: SocialPlatform, text: string): number {
+  if (platform !== 'x') return textLength(text);
+  let total = 0;
+  const rest = text.trim().replace(X_LINK, () => {
+    total += X_LINK_WEIGHT;
+    return '';
+  });
+  for (const letter of rest) total += xWeight(letter.codePointAt(0)!);
+  return total;
+}
+
 /**
  * The problems this post has on this network: the text, the pictures and videos, and the hashtags. Empty = none found.
  * The back end refuses a post with problems at submit and again at publish; the composer shows the same list while the person writes.
@@ -692,7 +719,7 @@ export function checkPostForNetwork(
 ): NetworkProblem[] {
   const spec = NETWORKS[platform];
   const problems: NetworkProblem[] = [];
-  const length = textLength(text);
+  const length = networkTextLength(platform, text);
   if (length > spec.textLimit)
     problems.push({
       code: 'text_too_long',
@@ -957,4 +984,53 @@ export function checkPostForAccounts(
       });
   }
   return found;
+}
+
+/** The addresses each network's own pages live at. Mastodon is any server, so it has none. */
+const NETWORK_HOSTS: Partial<Record<SocialPlatform, readonly string[]>> = {
+  facebook: ['facebook.com', 'fb.com', 'fb.me'],
+  instagram: ['instagram.com'],
+  linkedin: ['linkedin.com'],
+  youtube: ['youtube.com', 'youtu.be'],
+  tiktok: ['tiktok.com'],
+  x: ['x.com', 'twitter.com'],
+  threads: ['threads.net', 'threads.com'],
+  bluesky: ['bsky.app'],
+  telegram: ['t.me', 'telegram.me'],
+  pinterest: ['pinterest.com'],
+  discord: ['discord.com', 'discord.gg'],
+};
+
+/**
+ * What looks wrong about the public link of an account (premortem PM-08). Words only, never a refusal: a link is optional and can be right
+ * in a way this does not know. Empty = nothing found. DCC publishes to a Facebook PAGE, never to a person's profile, and a profile link is
+ * the usual mistake, so that one is called out by name.
+ */
+export function accountLinkWarnings(
+  platform: SocialPlatform,
+  url: string | null | undefined,
+): string[] {
+  const text = (url ?? '').trim();
+  if (text === '') return [];
+  let parsed: URL;
+  try {
+    parsed = new URL(text);
+  } catch {
+    return [];
+  }
+  const warnings: string[] = [];
+  const host = parsed.hostname.toLowerCase().replace(/^(www|m|web|mobile)\./, '');
+  const hosts = NETWORK_HOSTS[platform];
+  if (hosts && !hosts.some((h) => host === h || host.endsWith(`.${h}`)))
+    warnings.push(
+      `This link is not on ${NETWORKS[platform].label} (${hosts[0]}). Check that it belongs to the right network.`,
+    );
+  if (platform === 'facebook' && hosts?.some((h) => host === h || host.endsWith(`.${h}`))) {
+    const path = parsed.pathname.toLowerCase();
+    if (path.startsWith('/profile.php') || path.startsWith('/people/'))
+      warnings.push(
+        'This looks like a personal profile or an unnamed page. DCC publishes to a Facebook Page only: open the Page itself and copy its address.',
+      );
+  }
+  return warnings;
 }

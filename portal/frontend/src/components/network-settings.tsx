@@ -6,7 +6,7 @@ import {
   checkPostForNetwork,
   defaultNetworkSettings,
   normalizeNetworkSettings,
-  textLength,
+  networkTextLength,
   type ContentMediaDto,
   type NetworkSettingField,
   type NetworkSettingValue,
@@ -137,7 +137,8 @@ function AccountSettings({
                 onChange={(event) => onOverride(event.target.value)}
               />
               <small className="hint">
-                {TEXT.ownTextHint(spec.textLimit)} {textLength(override)} / {spec.textLimit}
+                {TEXT.ownTextHint(spec.textLimit)} {networkTextLength(spec.platform, override)} /{' '}
+                {spec.textLimit}
               </small>
             </>
           )}

@@ -59,7 +59,7 @@ export const NAV: NavEntry[] = [
     id: 'publishing',
     label: 'Publishing',
     icon: '◷',
-    permission: ['content.publish', 'publishing.freeze'],
+    permission: ['content.publish', 'publishing.freeze', 'publication.remove'],
     group: 'Content',
   },
   { id: 'inbox', label: 'Unified inbox', icon: '✉', permission: 'inbox.read', group: 'Content' },
