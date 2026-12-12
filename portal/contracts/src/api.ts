@@ -440,7 +440,16 @@ export const LinkEngineChannelRequest = z.object({
 export type LinkEngineChannelRequest = z.infer<typeof LinkEngineChannelRequest>;
 
 /** What is behind DCC for publishing. `verification` is 'verified' only after a test against a live engine. */
+/** Whether the engine answers right now. `down` = silent for the configured time (default five minutes); `unknown` = not asked yet. */
+export interface EngineHealthDto {
+  state: 'up' | 'unreachable' | 'down' | 'unknown';
+  /** When the silence began; null while it answers. */
+  since: string | null;
+  lastOkAt: string | null;
+}
+
 export interface EngineStatusDto {
+  health: EngineHealthDto;
   provider: string;
   verification: 'verified' | 'unverified';
   canPublish: boolean;
@@ -852,6 +861,8 @@ export interface PublicationDto {
   requestedBy: string;
   approvedBy: string | null;
   engineOperationId: string | null;
+  /** True when the practice engine took the post: it was recorded but never sent to any network (premortem PM-15). */
+  practice: boolean;
   externalPostUrl: string | null;
   status: (typeof PUBLICATION_STATUSES)[number];
   error: string | null;
@@ -1095,3 +1106,8 @@ export interface WorkingHoursDto {
   custom: boolean;
   updatedAt: string | null;
 }
+
+/** The engine's practice operations are named `fake-post-N`; nothing with that id reached a real network. */
+export const PRACTICE_OPERATION_PREFIX = 'fake-post-';
+export const isPracticeOperation = (engineOperationId: string | null | undefined): boolean =>
+  typeof engineOperationId === 'string' && engineOperationId.startsWith(PRACTICE_OPERATION_PREFIX);

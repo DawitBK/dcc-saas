@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from 'react';
 import {
   NETWORKS,
-  textLength,
+  networkTextLength,
   type ContentMediaDto,
   type NetworkSettingValue,
   type SocialAccountDto,
@@ -109,7 +109,7 @@ export function PostPreviews({
   const text = textFor(account);
   const rule = NETWORK_RULES[account.platform];
   const warnings = networkWarnings(account.platform, text, media);
-  const used = textLength(text);
+  const used = networkTextLength(account.platform, text);
   const Preview = PREVIEWS[account.platform];
 
   return (

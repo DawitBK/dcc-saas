@@ -166,3 +166,64 @@ test('connections: when everything answers they all pass, and a database error n
   assert.ok(!JSON.stringify(failed).includes(pw));
   assert.ok(failed.some((r) => r.level === 'FAIL'));
 });
+
+test('go-live: the stricter reading fails what an ordinary run only warns about, and passes a complete file', () => {
+  const complete = run(good, { goLive: true });
+  assert.deepEqual(
+    complete.filter((r) => r.level === 'FAIL'),
+    [],
+  );
+  assert.ok(
+    complete.some((r) => r.level === 'PASS' && /approvers are told by e-mail/.test(r.title)),
+  );
+
+  const noMail = run({ ...good, DCC_SMTP_HOST: '' }, { goLive: true });
+  assert.ok(noMail.some((r) => r.level === 'FAIL' && /PM-01/.test(r.title)));
+  // the same file is only a warning in an ordinary run
+  assert.ok(!run({ ...good, DCC_SMTP_HOST: '' }).some((r) => /PM-01/.test(r.title)));
+
+  const mailOff = run({ ...good, DCC_NOTIFICATION_MAIL: 'false' }, { goLive: true });
+  assert.ok(mailOff.some((r) => r.level === 'FAIL' && /DCC_NOTIFICATION_MAIL=false/.test(r.title)));
+
+  const noMetrics = run({ ...good, METRICS_TOKEN: '' }, { goLive: true });
+  assert.ok(noMetrics.some((r) => r.level === 'FAIL' && /PM-13/.test(r.title)));
+
+  const unverified = run({ ...good, DCC_ENGINE_ALLOW_UNVERIFIED: 'true' }, { goLive: true });
+  assert.ok(unverified.some((r) => r.level === 'FAIL' && /PM-04/.test(r.title)));
+
+  const practice = run({ ...good, DCC_ENGINE_PRACTICE_CHANNELS: 'true' }, { goLive: true });
+  assert.ok(practice.some((r) => r.level === 'FAIL' && /PRACTICE_CHANNELS/.test(r.title)));
+});
+
+test('go-live: a migration of this release that is not applied is a failure, and the message names no value', async () => {
+  const ok = async (url) => ({
+    status: 200,
+    ok: true,
+    json: async () => ({ issuer: String(url).includes('openid') ? good.OIDC_ISSUER : {} }),
+  });
+  const pgWith = (applied) => ({
+    Client: class {
+      async connect() {}
+      async query(sql) {
+        if (/schema_migrations/.test(sql))
+          return { rows: applied.map((filename) => ({ filename })) };
+        return { rows: [{ u: 'dcc_app', su: false }] };
+      }
+      async end() {}
+    },
+  });
+  const files = ['202612010000__a.sql', '202612091000__notification_mail.sql'];
+  const complete = await checkConnections(good, ok, pgWith(files), {
+    goLive: true,
+    migrationFiles: files,
+  });
+  assert.ok(complete.every((r) => r.level === 'PASS'));
+  const behind = await checkConnections(good, ok, pgWith([files[0]]), {
+    goLive: true,
+    migrationFiles: files,
+  });
+  assert.ok(behind.some((r) => r.level === 'FAIL' && /PM-06/.test(r.title)));
+  // an ordinary run does not read the migration table at all
+  const plain = await checkConnections(good, ok, pgWith([files[0]]), { migrationFiles: files });
+  assert.ok(plain.every((r) => r.level === 'PASS'));
+});

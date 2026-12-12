@@ -30,6 +30,7 @@ import { AuditActions, AuditService } from '../../platform/audit/audit.service';
 import { can, type Access } from '../../platform/authz/authz';
 import { TenantDb } from '../../platform/tenancy/tenant-db';
 import { ctxOf } from '../shared/tenant-scope';
+import { EngineHealthService } from './engine-health.service';
 import { OPERATIONAL_ENGINE } from './operational-engine.provider';
 
 const uniqueViolation = (e: unknown) => (e as { code?: string })?.code === '23505';
@@ -49,11 +50,13 @@ export class EngineService {
     private readonly audit: AuditService,
     @Inject(OPERATIONAL_ENGINE) private readonly engine: OperationalEngine,
     @Inject(APP_CONFIG) private readonly cfg: AppConfig,
+    private readonly healthService: EngineHealthService,
   ) {}
 
-  status(): EngineStatusDto {
+  async status(): Promise<EngineStatusDto> {
     const c = this.engine.capabilities();
     return {
+      health: await this.healthService.healthNow(),
       provider: c.provider,
       verification: c.verification,
       canPublish: c.publish,

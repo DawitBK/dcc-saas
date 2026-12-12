@@ -145,4 +145,23 @@ describe('cancel and reconcile', () => {
       },
     );
   });
+
+  it('a post the practice engine took is marked practice in every publication the API returns; a real engine id is not (premortem PM-15)', async () => {
+    const { publication } = await scheduled('Practice marker.');
+    expect(String(publication.engineOperationId)).toMatch(/^fake-post-/);
+    expect(publication.practice).toBe(true);
+    const list = await json(await send('GET', '/api/publications', 'outsider'));
+    expect(list.find((p: { id: string }) => p.id === publication.id).practice).toBe(true);
+
+    // The same publication with an id a real engine would give: nothing marks it as practice.
+    const owner = new pg.Client({ connectionString: ownerUrl() });
+    await owner.connect();
+    await owner.query(
+      `update publications set engine_operation_id = 'cm9real0post' where id = $1`,
+      [publication.id],
+    );
+    await owner.end();
+    const again = await json(await send('GET', '/api/publications', 'outsider'));
+    expect(again.find((p: { id: string }) => p.id === publication.id).practice).toBe(false);
+  });
 });

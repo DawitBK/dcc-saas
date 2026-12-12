@@ -17,6 +17,9 @@ const TEXT = {
   verifiedBody: 'The engine was tested against a live service.',
   unverifiedBody:
     'DCC governs and records every send, but a real post on a real network is not proven yet. Treat a first real send with care.',
+  notAnswering: 'Not answering',
+  notAnsweringBody:
+    'The engine computer does not answer. Posts that are due will not go out until it is back. Ask IT to check it.',
   canPublish: 'Can publish',
   cannotPublish: 'Cannot publish',
   cannotPublishBody:
@@ -63,7 +66,9 @@ export function EngineBanner({
         data-tone={
           !data
             ? 'info'
-            : !data.canPublish
+            : !data.canPublish ||
+                data.health.state === 'down' ||
+                data.health.state === 'unreachable'
               ? 'bad'
               : data.verification === 'verified'
                 ? 'ok'
@@ -79,6 +84,9 @@ export function EngineBanner({
                 label={data.verification === 'verified' ? TEXT.verified : TEXT.unverified}
                 tone={data.verification === 'verified' ? 'green' : 'amber'}
               />
+              {(data.health.state === 'down' || data.health.state === 'unreachable') && (
+                <StatusChip label={TEXT.notAnswering} tone="red" />
+              )}
               <StatusChip
                 label={data.canPublish ? TEXT.canPublish : TEXT.cannotPublish}
                 tone={data.canPublish ? 'green' : 'red'}
@@ -108,7 +116,9 @@ export function EngineBanner({
             <>
               <p className="wk-hint">
                 {data.verification === 'verified' ? TEXT.verifiedBody : TEXT.unverifiedBody}{' '}
-                {!data.canPublish && TEXT.cannotPublishBody}
+                {!data.canPublish && TEXT.cannotPublishBody}{' '}
+                {(data.health.state === 'down' || data.health.state === 'unreachable') &&
+                  TEXT.notAnsweringBody}
               </p>
               {data.notes.length > 0 && (
                 <div>

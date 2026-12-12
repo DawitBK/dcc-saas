@@ -42,6 +42,7 @@
     "engine:apps": "node scripts/engine/engine-apps.mjs",
     "test:deploy": "node --test scripts/deploy/preflight.test.mjs scripts/deploy/start.test.mjs scripts/deploy/backup-all.test.mjs scripts/deploy/deploy.test.mjs",
     "preflight": "node scripts/deploy/preflight.mjs",
+    "go-live:gate": "node scripts/deploy/go-live-gate.mjs",
     "deploy:release": "node scripts/deploy/deploy.mjs",
     "serve:supervised": "node scripts/deploy/start.mjs all",
     "serve:stop": "node scripts/deploy/start.mjs stop",

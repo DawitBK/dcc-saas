@@ -135,7 +135,9 @@ export class InboxRespondersService {
   private async read(trx: Transaction<DB>, companyId: string): Promise<InboxResponderDto[]> {
     const rows = await trx
       .selectFrom('inbox_responders as r')
-      .innerJoin('users as u', 'u.id', 'r.user_id')
+      // A person who left the company can no longer be read from `users` (row-level security shows only people who
+      // share a company with the caller): keep them in the list, as unable to reply, instead of dropping them silently.
+      .leftJoin('users as u', 'u.id', 'r.user_id')
       .select(['r.user_id', 'u.display_name', 'r.kind', 'r.languages', 'r.updated_at'])
       .where('r.company_id', '=', companyId)
       .orderBy('r.kind')
@@ -145,7 +147,7 @@ export class InboxRespondersService {
     const holders = new Set(await this.clock.replyHolders(trx, companyId));
     return rows.map((r) => ({
       userId: r.user_id,
-      displayName: r.display_name,
+      displayName: r.display_name ?? `Person ${r.user_id.slice(0, 8)}`,
       kind: r.kind as InboxResponderKind,
       languages: r.languages as InboxLanguage[],
       canReply: holders.has(r.user_id),

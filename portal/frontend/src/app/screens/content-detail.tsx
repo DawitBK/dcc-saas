@@ -50,7 +50,7 @@ import {
   APPROVAL_REQUEST_STATUS,
   CONTENT_STATUS,
   PLATFORM_LABELS,
-  PUBLICATION_STATUS,
+  publicationStatus,
 } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
 import { useApiData } from '@/lib/use-api';
@@ -370,8 +370,8 @@ export function ContentDetail({ id }: { id: string }) {
     {
       id: 'status',
       header: TEXT.pubStatus,
-      cell: (row) => <StatusChip status={PUBLICATION_STATUS[row.status]} />,
-      sortValue: (row) => PUBLICATION_STATUS[row.status].label,
+      cell: (row) => <StatusChip status={publicationStatus(row)} />,
+      sortValue: (row) => publicationStatus(row).label,
     },
     {
       id: 'planned',
@@ -492,8 +492,8 @@ export function ContentDetail({ id }: { id: string }) {
                 id: `pub-done-${row.id}`,
                 at: row.completedAt,
                 when: formatDateTime(row.completedAt),
-                tone: PUBLICATION_STATUS[row.status].tone,
-                title: TEXT.pubOutcome(name, PUBLICATION_STATUS[row.status].label),
+                tone: publicationStatus(row).tone,
+                title: TEXT.pubOutcome(name, publicationStatus(row).label),
                 detail: row.error ?? undefined,
               },
             ]
@@ -1017,10 +1017,8 @@ export function ContentDetail({ id }: { id: string }) {
                           </strong>{' '}
                           {state.existing ? (
                             <StatusChip
-                              label={TEXT.alreadyHas(
-                                PUBLICATION_STATUS[state.existing.status].label,
-                              )}
-                              tone={PUBLICATION_STATUS[state.existing.status].tone}
+                              label={TEXT.alreadyHas(publicationStatus(state.existing).label)}
+                              tone={publicationStatus(state.existing).tone}
                             />
                           ) : (
                             <StatusChip label={readiness.label} tone={readiness.tone} />

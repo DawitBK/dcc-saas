@@ -72,6 +72,8 @@ export interface SocialAccountsTable {
   owner_user_id: string | null;
   backup_admin_user_id: string | null;
   engine_channel_id: string | null;
+  /** When the owner was last told the engine channel is lost (PM-14); null while it is fine. */
+  channel_lost_notified_at: Date | null;
   created_at: Generated<Date>;
   updated_at: Timestamp;
 }
@@ -408,12 +410,32 @@ export interface NotificationsTable {
     | 'incident.closed'
     | 'publication.removed'
     | 'publication.correction_requested'
-    | 'alert.delivery_failed';
+    | 'alert.delivery_failed'
+    | 'engine.down'
+    | 'engine.recovered'
+    | 'account.channel_lost';
   target_type: string;
   target_id: string;
   summary: string;
   read_at: Date | null;
   created_at: Generated<Date>;
+}
+
+export interface NotificationMailTable {
+  id: Generated<string>;
+  company_id: string;
+  notification_id: string;
+  recipient_user_id: string;
+  event_type: string;
+  subject: string;
+  body: string;
+  status: Generated<'pending' | 'sent' | 'failed'>;
+  attempts: Generated<number>;
+  last_error: string | null;
+  next_attempt_at: Generated<Date>;
+  sent_at: Date | null;
+  created_at: Generated<Date>;
+  updated_at: Generated<Date>;
 }
 
 export interface DB
@@ -451,6 +473,7 @@ export interface DB
   idempotency_keys: IdempotencyKeysTable;
   publishing_freezes: PublishingFreezesTable;
   notifications: NotificationsTable;
+  notification_mail: NotificationMailTable;
   inbox_items: InboxItemsTable;
   inbox_settings: InboxSettingsTable;
   company_working_hours: CompanyWorkingHoursTable;

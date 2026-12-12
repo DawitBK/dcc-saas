@@ -176,7 +176,7 @@ function ApprovalCard({
   const status = STATUS[row.status];
   return (
     <article
-      className="preview-card"
+      className="preview-card reply-card"
       style={{ marginBottom: 12 }}
       aria-label={`${SENSITIVE_KIND_LABELS[row.kind]}, ${status.label}`}
     >

@@ -27,7 +27,7 @@ import {
   toCompanyWall,
 } from '@dcc/contracts';
 import { excerpt, shortId } from '@/lib/format';
-import { PLATFORM_LABELS, PUBLICATION_STATUS, type Tone } from '@/lib/labels';
+import { PLATFORM_LABELS, PUBLICATION_STATUS, type Tone, publicationStatus } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
@@ -202,7 +202,7 @@ export function CalendarScreen() {
           return {
             publication: row,
             at: publicationInstant(row),
-            tone: PUBLICATION_STATUS[row.status].tone,
+            tone: publicationStatus(row).tone,
             account: accountList.find((entry) => entry.id === row.socialAccountId),
             accountName: nameOf(row.socialAccountId),
             text: item?.preview?.excerpt ?? TEXT.noText,
@@ -285,7 +285,7 @@ export function CalendarScreen() {
           event.account
             ? PLATFORM_LABELS[event.account.platform]
             : shortId(event.publication.socialAccountId),
-          PUBLICATION_STATUS[event.publication.status].label,
+          publicationStatus(event.publication).label,
           ...(compact ? [] : [excerpt(event.text, 60)]),
         ].join(' '),
         event.accountName,
@@ -299,7 +299,7 @@ export function CalendarScreen() {
           ? PLATFORM_LABELS[event.account.platform]
           : shortId(event.publication.socialAccountId)}
       </span>{' '}
-      <span className="wk-cal-state">{PUBLICATION_STATUS[event.publication.status].label}</span>
+      <span className="wk-cal-state">{publicationStatus(event.publication).label}</span>
       {!compact && (
         <span className="wk-sub" style={{ flexBasis: '100%', margin: 0 }}>
           {excerpt(event.text, 60)}
@@ -328,7 +328,7 @@ export function CalendarScreen() {
             {event.publication.scheduledAt ? ` · ${TEXT.planned}` : ''}
           </span>
         </span>
-        <StatusChip status={PUBLICATION_STATUS[event.publication.status]} />
+        <StatusChip status={publicationStatus(event.publication)} />
       </button>
     </li>
   );

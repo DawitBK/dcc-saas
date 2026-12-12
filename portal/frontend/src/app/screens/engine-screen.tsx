@@ -29,6 +29,15 @@ const TEXT = {
     channels: 'Channels in the engine',
     unlinked: 'Accounts not connected',
   },
+  health: {
+    label: 'Answering now',
+    up: 'Yes',
+    unknown: 'Not asked yet',
+    unreachable: 'Not answering',
+    down: 'Down',
+    title: 'The publishing engine is not answering',
+    body: 'Posts that are due will not go out until it is back. Ask IT to check the engine computer (power, network, Docker). Nothing is lost: posts wait and DCC records what did not go out.',
+  },
   yes: 'Yes',
   no: 'No',
   verified: 'Verified',
@@ -254,6 +263,7 @@ export function EngineScreen() {
                 label={TEXT.facts.verification}
                 value={engine.verification === 'verified' ? TEXT.verified : TEXT.unverified}
               />
+              <Fact label={TEXT.health.label} value={TEXT.health[engine.health.state]} />
               <Fact label={TEXT.facts.publish} value={engine.canPublish ? TEXT.yes : TEXT.no} />
               <Fact label={TEXT.facts.inbox} value={engine.inbox ? TEXT.yes : TEXT.no} />
               {can('account.manage') && (
@@ -261,6 +271,11 @@ export function EngineScreen() {
               )}
               <Fact label={TEXT.facts.unlinked} value={unlinked.length} />
             </div>
+            {(engine.health.state === 'down' || engine.health.state === 'unreachable') && (
+              <Callout tone="danger" title={TEXT.health.title}>
+                {TEXT.health.body}
+              </Callout>
+            )}
             <Callout
               tone={engine.verification === 'verified' ? 'ok' : 'warn'}
               title={TEXT.notesHeading}

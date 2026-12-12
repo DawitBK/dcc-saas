@@ -304,7 +304,7 @@ export class ContentService {
   ): Promise<ContentItemWithVersionDto> {
     try {
       return await this.tenant.run(ctxOf(access), async (trx) => {
-        const item = await this.loadItem(trx, access, id, 'content.create');
+        const item = await this.loadItem(trx, access, id, 'content.create', { lock: true });
 
         // Two people editing the same post: the second save must not silently stack a version on the first one's work.
         if (input.expectedVersionId && input.expectedVersionId !== item.current_version_id)
@@ -506,12 +506,21 @@ export class ContentService {
   }
 
   /** Loads the item under the walls (RLS), 404s if hidden, then re-checks `permission` for its company. */
-  private async loadItem(trx: Trx, access: Access, id: string, permission: Permission) {
-    const item = await trx
-      .selectFrom('content_items')
-      .select(ITEM_COLUMNS)
-      .where('id', '=', id)
-      .executeTakeFirst();
+  /**
+   * `lock` takes the row for the rest of the transaction (`select ... for update`): a second writer waits here until the first has
+   * committed, and then reads the row the first one left. Without it, two saves of the same post at the same instant both read the same
+   * `current_version_id`, both pass the stale-edit check, and the second then numbers its version after the first's: both are kept and
+   * the second silently stacks on the first's work, which is exactly what the check exists to prevent.
+   */
+  private async loadItem(
+    trx: Trx,
+    access: Access,
+    id: string,
+    permission: Permission,
+    options: { lock?: boolean } = {},
+  ) {
+    const query = trx.selectFrom('content_items').select(ITEM_COLUMNS).where('id', '=', id);
+    const item = await (options.lock ? query.forUpdate() : query).executeTakeFirst();
     if (!item) throw new NotFoundException('Content item not found.');
     const groupId = await this.groupIdOf(trx, item.company_id);
     if (!can(access, permission, { groupId, companyId: item.company_id }))

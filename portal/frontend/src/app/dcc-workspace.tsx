@@ -102,6 +102,11 @@ function screenForNotification(notification: NotificationDto): WorkspaceScreen {
     case 'publication.removed':
     case 'publication.correction_requested':
       return 'publishing';
+    case 'account.channel_lost':
+      return 'accounts';
+    case 'engine.down':
+    case 'engine.recovered':
+      return 'engine';
   }
 }
 

@@ -1,13 +1,12 @@
-# Notifications: in-app inbox (first cut)
+# Notifications: in-app inbox, and e-mail for the events people must act on
 
-Owner: Harper. **This is a first cut, not a decided design.** Who should be notified for each event,
-and whether email/SMS is in scope, is Q4 in `portal/backend/QUESTIONS/QUESTIONS.md` (not part of the
-repo, not yet answered by Dawit). Everything below is what is actually built today and will change
-once Q4 is answered.
+Owner: Harper. Who is notified for each event is the model below (a broadcast to the holders of the
+relevant permission or role). Since 2026-12-09 (premortem PM-01) the events people must act on are
+**also sent by e-mail**, see "E-mail" at the end of this page.
 
 ## What is built
 
-In-app only - no email, no SMS, no Teams. A notification is one row per `(recipient, event)`, with a
+A notification is one row per `(recipient, event)`, with a
 personal read/unread flag. There is no "assignee" concept yet, so recipients are a **broadcast**:
 everyone who held the relevant permission in the company at the moment the event happened (the same
 model the placeholder approval rule already uses, see `docs/api/content.md`). The actor who caused the
@@ -50,3 +49,29 @@ a `content_item`, a `publishing_freeze`, an `incident` or an `inbox_item`), so t
 - A named "assignee" recipient for approvals - there is no approver assignment until the real approval routing (A-05)
   exists. (An inbox message already has one: `inbox.assigned` notifies the assignee.)
 - Auto-escalation on a stale/overdue approval, or on an incident left open too long.
+
+## E-mail (premortem PM-01, 2026-12-09)
+
+A person who does not have DCC open must still be told that something waits for them, or that their post was
+decided; otherwise approvals stall and people post natively. So every notification of the kinds listed in
+`MAIL_EVENTS` (`portal/backend/src/modules/notifications/notification-mail.ts`: a post waiting for approval,
+reminders and escalations, emergency posts, approved / not approved / commented, a freeze and its lift, inbox
+assignments and escalations, reply approvals, removed posts and correction requests) also writes one row in
+`notification_mail`, **in the same transaction** as the notification (a rolled-back action sends nothing).
+
+- **Sent by** the sweep job `notification-mail` (every `DCC_SWEEP_SECONDS`, default 60): each due row is claimed before
+  it is sent, five attempts with back-off of 1, 2, 4 and 8 minutes, never twice; the last failure is kept on the row
+  (`status = 'failed'`, `last_error`, never an address or a password). A failed mail never changes the notification.
+- **Content of the mail:** the notification's own short summary (it never carries a post's text), one sentence saying
+  what to do, and a link to the right screen at `DCC_WEB_ORIGIN` + `DCC_WEB_BASE_PATH`. The address is read from the
+  person's account when the mail is sent; the outbox stores none.
+- **Engine health (PM-03/PM-13):** the sweep job `engine-health` asks the engine for its channel list; after `DCC_ENGINE_DOWN_AFTER_SECONDS` (default 300) of silence the holders of `account.manage` get `engine.down` (bell and mail) once, and `engine.recovered` when it answers again. `GET /api/engine/status` carries `health` (`up`, `unreachable`, `down`, `unknown`). The engine's error text is never shown or stored.
+- **Account channel lost (PM-14):** the sweep job `engine-channel-watch` compares each linked, non-archived account with the engine's channel list (the one the health probe just read). When the channel is switched off or no longer listed, the account's owner gets `account.channel_lost` (bell and e-mail) with the account named, at most once a week; the time is kept in `social_accounts.channel_lost_notified_at` and cleared when the channel is fine again. A silent engine produces no account notices.
+- **Not mailed:** incident events (they alert through the alert channels of `docs/api/incidents.md`) and
+  `alert.delivery_failed` (it would only repeat a failed mail).
+- **Switches:** the mail server is the same `DCC_SMTP_*` set as the incident alerts. With no mail server set up nothing is
+  queued and the Incidents screen shows e-mail as "not set up". `DCC_NOTIFICATION_MAIL=false` switches it off.
+- **Who gets it:** exactly the people who get the bell notification (the person who did the action is never told about
+  it). A person who is no longer an active member at send time gets nothing and the row says why.
+- Tests: `portal/backend/test/notification-mail.e2e.test.ts` (end to end against a fake mail server) and
+  `notification-mail-tenant-isolation.test.ts` (another company cannot read or write the outbox).

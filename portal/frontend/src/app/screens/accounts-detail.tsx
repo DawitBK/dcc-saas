@@ -15,6 +15,7 @@ import {
   type IncidentDto,
   type PublicationDto,
   type SocialAccountDto,
+  accountLinkWarnings,
 } from '@dcc/contracts';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorBox } from '@/components/error-box';
@@ -64,6 +65,7 @@ const TEXT = {
   description: (platform: string, company: string) =>
     `An official ${platform} account of ${company}: who owns it, who works on it, how it is connected for publishing and what has happened to it.`,
   publicLink: 'Public page',
+  checkLink: 'Check the public link',
   newTab: '(opens in a new tab)',
   noBrand: 'No brand',
   tabsLabel: 'Sections of this account',
@@ -325,6 +327,11 @@ function AccountHub({
         }
         tabs={<Tabs tabs={tabs} active={tab} onChange={setTab} label={TEXT.tabsLabel} />}
       />
+      {accountLinkWarnings(account.platform, account.publicUrl).map((warning) => (
+        <Callout key={warning} tone="warn" title={TEXT.checkLink}>
+          {warning}
+        </Callout>
+      ))}
       <FactStrip>
         <Fact label={TEXT.factStatus} value={ACCOUNT_STATUS[account.status].label} />
         <Fact
@@ -538,7 +545,10 @@ function ProfileTab({
                 </FormField>
                 <FormField
                   label={TEXT.publicUrl}
-                  hint={TEXT.publicUrlHint}
+                  hint={
+                    accountLinkWarnings(account.platform, details.publicUrl)[0] ??
+                    TEXT.publicUrlHint
+                  }
                   error={errors.publicUrl}
                 >
                   {(control) => (

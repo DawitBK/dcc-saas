@@ -99,6 +99,11 @@ function targetOf(item: NotificationDto): {
     case 'publication.removed':
     case 'publication.correction_requested':
       return { screen: 'publishing' };
+    case 'account.channel_lost':
+      return { screen: 'accounts', id: item.targetId };
+    case 'engine.down':
+    case 'engine.recovered':
+      return { screen: 'engine' };
   }
 }
 

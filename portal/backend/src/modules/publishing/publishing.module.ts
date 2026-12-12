@@ -27,6 +27,9 @@ import {
 } from './operational-engine.provider';
 import { PublicationRemovalService } from './publication-removal.service';
 import { PublicationsController } from './publications.controller';
+import { EngineChannelWatchService } from './engine-channel-watch.service';
+import { EngineHealthController } from './engine-health.controller';
+import { EngineHealthService } from './engine-health.service';
 import { PublicationsService } from './publications.service';
 
 /** Publishing records, the freeze switch, and the only path to the engine (GovernedEngine). */
@@ -36,6 +39,7 @@ import { PublicationsService } from './publications.service';
     PublicationsController,
     FreezeController,
     EngineController,
+    EngineHealthController,
     InboxController,
     InboxRespondersController,
     InboxRepliesController,
@@ -47,6 +51,8 @@ import { PublicationsService } from './publications.service';
     PublicationRemovalService,
     FreezeService,
     EngineService,
+    EngineHealthService,
+    EngineChannelWatchService,
     InboxService,
     InboxClockService,
     InboxRespondersService,

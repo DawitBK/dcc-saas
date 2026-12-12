@@ -2,14 +2,16 @@
 /**
  * Preflight for a DCC server: is this environment file fit to start production, and is everything it points at reachable?
  *
- *   node scripts/deploy/preflight.mjs --env <file> [--connect] [--allow-mirror]
+ *   node scripts/deploy/preflight.mjs --env <file> [--connect] [--allow-mirror] [--go-live]
  *
  * It runs the API's OWN start-up validation (`loadConfig`, the same function that makes the API refuse to start) on the file, then adds what that
  * function cannot know: the key file exists and is readable, the media folder is writable, the alerts that will not send, and (with `--connect`)
  * that the database, the SSO and the engine answer. It never prints a value: only names, and PASS / WARN / FAIL. Exit 1 on any FAIL.
+ * `--go-live` is the stricter reading for connecting the first REAL network (premortem PM-01, PM-02, PM-06; docs/devops/GO-LIVE-GATE.md): mail for
+ * approvers, a metrics token, a verified engine and every migration applied are required, and `--allow-mirror` is refused.
  * Run it before every deployment and after every change to the environment file. Needs `npm run build` first (it reads the built config).
  */
-import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs';
+import { accessSync, constants, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { parseEnv } from 'node:util';
@@ -43,7 +45,7 @@ const ALERT_GROUPS = [
 /** Every check returns `{ level: 'PASS' | 'WARN' | 'FAIL', title, detail? }`. A detail never contains a value from the file. */
 export function checkEnvironment(
   env,
-  { allowMirror = false, loadConfig, fileExists = existsSync, writable } = {},
+  { allowMirror = false, goLive = false, loadConfig, fileExists = existsSync, writable } = {},
 ) {
   const results = [];
   const add = (level, title, detail) =>
@@ -133,11 +135,53 @@ export function checkEnvironment(
     );
   if (env.DCC_ENABLE_API_DOCS === 'true')
     add('FAIL', 'DCC_ENABLE_API_DOCS=true: the API documentation must not be public in production');
+  if (goLive) goLiveChecks(env, add, has);
   return results;
 }
 
+/**
+ * What must be true before the first real network is connected (docs/devops/GO-LIVE-GATE.md). Each line names the premortem risk it closes.
+ * These are WARN in an ordinary preflight and FAIL here, because with real logins behind DCC they are no longer matters of taste.
+ */
+function goLiveChecks(env, add, has) {
+  const mailSet = ['DCC_SMTP_HOST', 'DCC_SMTP_PORT', 'DCC_SMTP_FROM'].every(has);
+  const mailSwitchedOff = (env.DCC_NOTIFICATION_MAIL ?? 'true').trim().toLowerCase() === 'false';
+  if (!mailSet)
+    add(
+      'FAIL',
+      'Go-live (PM-01): e-mail is not configured, so an approver who has DCC closed is never told that something waits',
+      'Set DCC_SMTP_HOST, DCC_SMTP_PORT and DCC_SMTP_FROM.',
+    );
+  else if (mailSwitchedOff)
+    add('FAIL', 'Go-live (PM-01): DCC_NOTIFICATION_MAIL=false switches the approval mail off');
+  else add('PASS', 'Go-live: approvers are told by e-mail');
+  if (!has('METRICS_TOKEN'))
+    add(
+      'FAIL',
+      'Go-live (PM-13): METRICS_TOKEN is not set, so nothing can watch whether DCC is up',
+    );
+  if (env.DCC_ENGINE_ALLOW_UNVERIFIED === 'true')
+    add(
+      'FAIL',
+      'Go-live (PM-04): DCC_ENGINE_ALLOW_UNVERIFIED=true: set it to false after the first verified real post',
+      'Record the real post in docs/testing/results first.',
+    );
+  if ((env.DCC_REQUIRE_MFA ?? '').trim().toLowerCase() === 'false')
+    add('FAIL', 'Go-live (PM-02): DCC_REQUIRE_MFA=false: two-factor sign-in must be required');
+  if ((env.DCC_ENGINE_PRACTICE_CHANNELS ?? '').trim().toLowerCase() === 'true')
+    add(
+      'FAIL',
+      'Go-live: DCC_ENGINE_PRACTICE_CHANNELS=true shows the practice network beside the real ones',
+    );
+}
+
 /** With --connect: does each thing the API needs answer? Reads status codes only. */
-export async function checkConnections(env, fetchImpl = fetch, pg) {
+export async function checkConnections(
+  env,
+  fetchImpl = fetch,
+  pg,
+  { goLive = false, migrationFiles = [] } = {},
+) {
   const results = [];
   const add = (level, title, detail) =>
     results.push({ level, title, ...(detail ? { detail } : {}) });
@@ -211,6 +255,31 @@ export async function checkConnections(env, fetchImpl = fetch, pg) {
       );
     }
   }
+  if (goLive && pg && env.DCC_MIGRATE_DATABASE_URL && migrationFiles.length > 0) {
+    // PM-06: the server runs code that is behind the repository when a migration is missing. Names only, never a value.
+    try {
+      const client = new pg.Client({
+        connectionString: env.DCC_MIGRATE_DATABASE_URL,
+        connectionTimeoutMillis: 8000,
+      });
+      await client.connect();
+      const applied = new Set(
+        (await client.query('select filename from schema_migrations')).rows.map((r) => r.filename),
+      );
+      await client.end();
+      const missing = migrationFiles.filter((f) => !applied.has(f));
+      if (missing.length === 0)
+        add('PASS', `Go-live: all ${migrationFiles.length} migrations of this release are applied`);
+      else
+        add(
+          'FAIL',
+          `Go-live (PM-06): ${missing.length} migration(s) of this release are not applied to the database`,
+          `First missing: ${missing[0]}`,
+        );
+    } catch {
+      add('FAIL', 'Go-live (PM-06): the applied migrations could not be read from the database');
+    }
+  }
   return results;
 }
 
@@ -227,7 +296,14 @@ async function main() {
   const flag = (name) => args.includes(name);
   const file = args[args.indexOf('--env') + 1];
   if (!file || file.startsWith('--')) {
-    console.error('Usage: preflight.mjs --env <file> [--connect] [--allow-mirror]');
+    console.error('Usage: preflight.mjs --env <file> [--connect] [--allow-mirror] [--go-live]');
+    process.exitCode = 2;
+    return;
+  }
+  if (flag('--go-live') && flag('--allow-mirror')) {
+    console.error(
+      '--go-live and --allow-mirror cannot be combined: go-live needs a production file.',
+    );
     process.exitCode = 2;
     return;
   }
@@ -256,6 +332,7 @@ async function main() {
   };
   const results = checkEnvironment(env, {
     allowMirror: flag('--allow-mirror'),
+    goLive: flag('--go-live'),
     loadConfig,
     writable,
   });
@@ -269,7 +346,15 @@ async function main() {
         title: 'The database driver could not be loaded: the database was not tried',
       });
     }
-    results.push(...(await checkConnections(env, fetch, pg)));
+    const migrationDir = resolve(root, 'portal/backend/migrations');
+    const migrationFiles = existsSync(migrationDir)
+      ? readdirSync(migrationDir)
+          .filter((f) => f.endsWith('.sql'))
+          .sort()
+      : [];
+    results.push(
+      ...(await checkConnections(env, fetch, pg, { goLive: flag('--go-live'), migrationFiles })),
+    );
   }
   printAndExit(results);
 }

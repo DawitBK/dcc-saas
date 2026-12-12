@@ -38,7 +38,7 @@ import { PublicationRemovalButtons } from '@/components/work/publication-removal
 import { PublishDialog } from '@/components/work/publish-dialog';
 import { queryString } from '@/lib/browser-api';
 import { excerpt, formatDateTime, shortId } from '@/lib/format';
-import { PLATFORM_LABELS, PUBLICATION_STATUS } from '@/lib/labels';
+import { PLATFORM_LABELS, PUBLICATION_STATUS, publicationStatus } from '@/lib/labels';
 import { needsRoleHint, whoCanText } from '@/lib/permissions-ui';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
@@ -308,8 +308,8 @@ function PublishingBoard() {
               <AccountChip account={state.account} />
               {state.existing ? (
                 <StatusChip
-                  label={PUBLICATION_STATUS[state.existing.status].label}
-                  tone={PUBLICATION_STATUS[state.existing.status].tone}
+                  label={publicationStatus(state.existing).label}
+                  tone={publicationStatus(state.existing).tone}
                 />
               ) : state.ready ? (
                 <StatusChip label={TEXT.readyYes} tone="green" />
@@ -462,7 +462,7 @@ function PublishingBoard() {
       header: TEXT.columns.status,
       cell: (row) => (
         <>
-          <StatusChip status={PUBLICATION_STATUS[row.status]} />
+          <StatusChip status={publicationStatus(row)} />
           {row.status === 'pending' && <small className="wk-sub">{TEXT.inProgress}</small>}
           {(row.status as string) === 'removed' && (
             <small className="wk-sub">
@@ -472,8 +472,8 @@ function PublishingBoard() {
           )}
         </>
       ),
-      sortValue: (row) => PUBLICATION_STATUS[row.status].label,
-      exportValue: (row) => PUBLICATION_STATUS[row.status].label,
+      sortValue: (row) => publicationStatus(row).label,
+      exportValue: (row) => publicationStatus(row).label,
     },
     {
       id: 'by',

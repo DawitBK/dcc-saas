@@ -2,11 +2,12 @@
 /**
  * Step 7 of a release: is what is running the thing that should be running? Looks at the answers, not only at status codes.
  *
- *   node scripts/deploy/verify-release.mjs --env <file> [--public] [--wait 120]
+ *   node scripts/deploy/verify-release.mjs --env <file> [--public] [--go-live] [--wait 120]
  *
  * Waits (default 120 s) for the API to say ready, then checks: the database is up; the web app serves the sign-in page with the product's title;
  * the API is reachable through the web process (the path the browser takes); and, with `--public`, the same through DCC_WEB_ORIGIN (Apache).
- * Prints PASS/FAIL per check and exits 1 if any fails. It signs nobody in: the sign-in itself is the one check a person does (the runbook).
+ * With `--public --go-live` it also checks what a stranger can see (premortem PM-02): the API documentation is NOT public, and the public address
+ * sends a Strict-Transport-Security header. Prints PASS/FAIL per check and exits 1 if any fails. It signs nobody in: the sign-in itself is the one check a person does (the runbook).
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -31,7 +32,7 @@ export async function waitFor(check, seconds, every = 2000, now = Date.now, paus
 
 export async function verify(
   env,
-  { wait = 120, publicToo = false, fetchImpl = fetch, pause = sleep } = {},
+  { wait = 120, publicToo = false, goLive = false, fetchImpl = fetch, pause = sleep } = {},
 ) {
   const results = [];
   const add = (ok, title) => results.push({ ok, title });
@@ -72,6 +73,25 @@ export async function verify(
       .then((r) => r.ok)
       .catch(() => false);
     add(open, 'The API is reachable at the public address (Apache, HTTPS)');
+    if (goLive) {
+      // A production DCC does not publish its API documentation. 200 means anyone on the internet can read every route.
+      const docs = await fetchImpl(`${origin}${base}/api/docs`, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(8000),
+      }).catch(() => null);
+      add(
+        docs !== null && docs.status !== 200,
+        'Go-live (PM-02): the API documentation is not public (/api/docs does not answer 200)',
+      );
+      const page = await fetchImpl(`${origin}${base}`, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(8000),
+      }).catch(() => null);
+      add(
+        page !== null && Boolean(page.headers.get('strict-transport-security')),
+        'Go-live (PM-02): the public address sends Strict-Transport-Security',
+      );
+    }
   }
   return results;
 }
@@ -80,7 +100,7 @@ async function main() {
   const args = process.argv.slice(2);
   const file = args[args.indexOf('--env') + 1];
   if (!file || file.startsWith('--')) {
-    console.error('Usage: verify-release.mjs --env <file> [--public] [--wait 120]');
+    console.error('Usage: verify-release.mjs --env <file> [--public] [--go-live] [--wait 120]');
     process.exitCode = 2;
     return;
   }
@@ -89,6 +109,7 @@ async function main() {
   const results = await verify(env, {
     wait: waitArg >= 0 ? Number(args[waitArg + 1]) : 120,
     publicToo: args.includes('--public'),
+    goLive: args.includes('--go-live'),
   });
   for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.title}`);
   process.exitCode = results.every((r) => r.ok) ? 0 : 1;

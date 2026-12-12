@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { FakeEngine } from '@dcc/engine-client';
+import { EngineOutcomeUnknownError, type FakeEngine } from '@dcc/engine-client';
 import pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { OPERATIONAL_ENGINE } from '../src/modules/publishing/operational-engine.provider';
@@ -58,6 +58,8 @@ describe('an immediate publish is recorded from the engine answer', () => {
   afterAll(async () => {
     await app.close();
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   const send = (method: string, path: string, who: string, body?: unknown) =>
     fetch(`${base}${path}`, {
@@ -174,5 +176,28 @@ describe('an immediate publish is recorded from the engine answer', () => {
     );
     // a second sweep changes nothing and tells nobody twice
     expect(await app.get(SweepService).runOnce()).toEqual([]);
+  });
+
+  it('when the engine does not answer at all, the post is never "published", the reason names no address, and the same request is not sent blindly again (premortem PM-19)', async () => {
+    const item = await approved('The engine computer is off.');
+    const postsBefore = fake.posts.size;
+    vi.spyOn(fake, 'publish').mockRejectedValue(
+      new EngineOutcomeUnknownError('Engine POST /posts failed before a response: TypeError'),
+    );
+    const publication = await publishNow(item.id);
+    expect(publication.status).toBe('pending');
+    expect(publication.completedAt).toBeNull();
+    expect(JSON.stringify(publication)).not.toMatch(/\d+\.\d+\.\d+\.\d+|https?:/);
+    expect(
+      (await json(await send('GET', `/api/content-items/${item.id}`, 'adminA'))).status,
+    ).not.toBe('published');
+    // the engine is back, but the first attempt is unresolved: a second click must not post twice
+    vi.restoreAllMocks();
+    const again = await send('POST', `/api/content-items/${item.id}/publish`, 'outsider', {
+      socialAccountId: f.accountA,
+    });
+    expect(again.status).toBe(409);
+    expect((await again.json()).message).toContain('Reconcile it before retrying');
+    expect(fake.posts.size).toBe(postsBefore);
   });
 });

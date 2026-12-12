@@ -29,7 +29,7 @@ import { PublishDialog } from '@/components/work/publish-dialog';
 import { queryString } from '@/lib/browser-api';
 import { ownTexts, settingsOf } from '@/lib/networks';
 import { formatDateTime, shortId } from '@/lib/format';
-import { PLATFORM_LABELS, PUBLICATION_STATUS } from '@/lib/labels';
+import { PLATFORM_LABELS, publicationStatus } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
@@ -238,7 +238,7 @@ export function PublicationDetail({ id }: { id: string }) {
         description={TEXT.description}
         meta={
           <>
-            <StatusChip status={PUBLICATION_STATUS[publication.status]} />
+            <StatusChip status={publicationStatus(publication)} />
             <span className="wk-chip">{companyName(publication.companyId)}</span>
             <CopyId value={publication.id} />
           </>
@@ -319,7 +319,7 @@ export function PublicationDetail({ id }: { id: string }) {
       <div className="wk-facts">
         <Fact
           label={TEXT.facts.status}
-          value={PUBLICATION_STATUS[publication.status].label}
+          value={publicationStatus(publication).label}
           note={relativeAge(publication.requestedAt)}
         />
         <Fact
@@ -484,7 +484,7 @@ export function PublicationDetail({ id }: { id: string }) {
                         account={accountList.find((entry) => entry.id === row.socialAccountId)}
                         id={row.socialAccountId}
                       />{' '}
-                      <StatusChip status={PUBLICATION_STATUS[row.status]} />
+                      <StatusChip status={publicationStatus(row)} />
                     </span>
                     <button
                       type="button"
