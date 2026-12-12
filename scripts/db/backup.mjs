@@ -8,11 +8,17 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, delimiter, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..', '..');
 if (!process.env.DCC_ENV_FILE && existsSync(resolve(root, '.env')))
   process.loadEnvFile(resolve(root, '.env'));
+
+// DCC_PG_BIN (optional): the folder that holds pg_dump and psql, put in front of the PATH for this run.
+if (process.env.DCC_PG_BIN) {
+  const key = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') ?? 'PATH';
+  process.env[key] = `${process.env.DCC_PG_BIN}${delimiter}${process.env[key] ?? ''}`;
+}
 
 const url = process.env.DCC_MIGRATE_DATABASE_URL;
 if (!url) {
@@ -68,6 +74,7 @@ const sha256 = await new Promise((done, fail) => {
 const manifest = {
   v: 1,
   file: basename(file),
+  database: decodeURIComponent(new URL(url).pathname.replace(/^\//, '')),
   takenAt: takenAt.toISOString(),
   bytes: statSync(file).size,
   sha256,

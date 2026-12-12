@@ -89,7 +89,7 @@ stay blocked. `publishing_freezes` - per company or per account.
 
 ## Retention of idempotency keys (H-15)
 
-The rows of `idempotency_keys` are kept (small, evidence). A maintenance command, `npm run idempotency:prune -- --older-than-days <N> [--apply]`, can remove `done` keys older than N days (N at least 30, required, no default) that no `pending` or `scheduled` publication waits on; never `in_progress` or `unknown`. Dry run unless `--apply`; an applied run writes one audit event (counts, cutoff, digest). Nothing runs it automatically. A removed `done` key no longer guards against publishing the same version to the same channel again: read [IDEMPOTENCY-RETENTION](../devops/IDEMPOTENCY-RETENTION.md) before using it.
+The rows of `idempotency_keys` are kept (small, evidence). A maintenance command, `npm run idempotency:prune -- --older-than-days <N> [--execute]`, can remove `done` keys older than N days (N at least 30, required, no default) that no `pending` or `scheduled` publication waits on; never `in_progress` or `unknown`. Dry run unless `--execute` (`--apply` still works; on production, the mirror or a `*prod*` database it also needs the guard of [DESTRUCTIVE-SCRIPTS](../devops/DESTRUCTIVE-SCRIPTS.md)); an applied run writes one audit event (counts, cutoff, digest). Nothing runs it automatically. A removed `done` key no longer guards against publishing the same version to the same channel again: read [IDEMPOTENCY-RETENTION](../devops/IDEMPOTENCY-RETENTION.md) before using it.
 
 ## Not built yet
 

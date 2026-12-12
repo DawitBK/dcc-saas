@@ -89,7 +89,9 @@ describe('company time', () => {
           `${text.slice(0, 10)}T00:00`,
         );
       }
-    });
+      // 17,568 instants with seven checks each: about 5 s on this PC when idle, which is the default limit, so a busy machine failed it.
+      // The work is the point of the test, so it gets room instead of fewer checks.
+    }, 60_000);
 
   it('"tomorrow at 9:00" and the filters\' day starts are the company\'s, wherever the computer is', () => {
     for (const zone of COMPUTER_ZONES) {

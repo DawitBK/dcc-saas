@@ -3,7 +3,10 @@
 //   dcc_owner : owns the schema, runs migrations. NOT used by the running API.
 //   dcc_app   : what the API connects as. No superuser, no BYPASSRLS, cannot create anything.
 //
-// Usage: node scripts/db/bootstrap.mjs [--reset]     (--reset drops and recreates the databases)
+// Usage: node scripts/db/bootstrap.mjs
+//
+// It never deletes anything. `--reset` (which used to drop the databases) now refuses: use scripts/db/reset-databases.mjs, which
+// is a dry run until --execute and carries the platform guard (docs/devops/DESTRUCTIVE-SCRIPTS.md).
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +15,14 @@ import pg from 'pg';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 if (!process.env.DCC_ENV_FILE && existsSync(resolve(root, '.env')))
   process.loadEnvFile(resolve(root, '.env'));
+
+if (process.argv.includes('--reset')) {
+  console.error(
+    'Refused: --reset no longer lives here (a setup script must not be able to drop databases).\n' +
+      'Use: node scripts/db/reset-databases.mjs   (a dry run; add --execute to really do it). See docs/devops/DESTRUCTIVE-SCRIPTS.md.',
+  );
+  process.exit(2);
+}
 
 const need = (name) => {
   const v = process.env[name];
@@ -29,7 +40,6 @@ const databases = [
   process.env.DCC_DB_NAME ?? 'dcc_dev',
   process.env.DCC_TEST_DB_NAME ?? 'dcc_test',
 ];
-const reset = process.argv.includes('--reset');
 
 const environment = process.env.DCC_ENVIRONMENT ?? process.env.NODE_ENV;
 if (/prod/i.test(adminUrl) || environment === 'production') {
@@ -55,7 +65,6 @@ await ensureRole('dcc_app', appPassword);
 
 for (const db of databases) {
   if (!/^[a-z][a-z0-9_]*$/.test(db)) throw new Error(`Bad database name: ${db}`);
-  if (reset) await admin.query(`DROP DATABASE IF EXISTS ${ident(db)} WITH (FORCE)`);
   const exists =
     (await admin.query('select 1 from pg_database where datname = $1', [db])).rowCount > 0;
   if (!exists) await admin.query(`CREATE DATABASE ${ident(db)} OWNER dcc_owner`);

@@ -11,14 +11,15 @@ table is large enough to trim. It is never scheduled by the repository.
 
 ```bash
 npm run idempotency:prune -- --older-than-days 90            # dry run: counts only, changes nothing
-npm run idempotency:prune -- --older-than-days 90 --apply    # removes the eligible keys and records it in the audit trail
+npm run idempotency:prune -- --older-than-days 90 --execute  # removes the eligible keys and records it in the audit trail (--apply still works)
 # on a server, with the built code and the server's environment file:
 node portal/backend/dist/platform/maintenance/idempotency-retention-cli.js --older-than-days 90
 ```
 
 - The number of days is **required**: there is no default. It must be a whole number of at least **30**; the database refuses a cutoff
   newer than 30 days whatever the caller says.
-- Without `--apply` it is a dry run. It uses the normal runtime role (`DCC_DATABASE_URL`), not the owner role.
+- Without `--execute` it is a dry run. It uses the normal runtime role (`DCC_DATABASE_URL`), not the owner role.
+- **Platform guard** ([DESTRUCTIVE-SCRIPTS](DESTRUCTIVE-SCRIPTS.md)): on production, the mirror or a database called `*prod*`, `--execute` also needs `I_UNDERSTAND_THIS_DESTROYS=<the database name>` and a verified dump younger than 24 hours in `BACKUP_DIR` (or `--backup-dir`), or `--dump-first` (needs `DCC_MIGRATE_DATABASE_URL`). The run prints the database, the host and the `idempotency_keys` row count before and after.
 
 ## What it may remove
 
@@ -30,7 +31,7 @@ dry run lists how many keys fall in each group (eligible, newer than the cutoff,
 
 ## What is recorded
 
-Every `--apply` run (even one that removes nothing) writes **one** audit event, `maintenance.idempotency_keys_pruned`, in the same
+Every `--execute` run (even one that removes nothing) writes **one** audit event, `maintenance.idempotency_keys_pruned`, in the same
 database transaction as the removal, so a removal with no record cannot happen. Its `details` hold the cutoff, the number removed,
 the counts of what was kept or untouched, the oldest and newest last-update time of the removed keys, and a SHA-256 digest of the
 sorted removed keys (so a list of keys held elsewhere can be matched to the event). The keys themselves are not copied into the audit

@@ -71,7 +71,7 @@ Domain tables **not yet created** (Harper): report snapshots (today's `GET /api/
 npm run db:bootstrap   # roles + databases (idempotent; needs the superuser URL in .env)
 npm run db:migrate     # apply new migrations as dcc_owner
 npm run db:seed        # fictional demo companies (development only)
-npm run db:reset       # drop and rebuild dev + test databases, migrate, seed
+npm run db:reset       # drop and rebuild dev + test databases, migrate, seed (npm run db:reset:dry only shows what it would drop)
 node scripts/db/backup.mjs        # see devops/BACKUP-AND-RECOVERY.md
 ```
 
