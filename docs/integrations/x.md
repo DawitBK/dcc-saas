@@ -10,7 +10,7 @@ can change**: the X Developer Console is the final word. Nothing below has been 
 | Step                                                         | State       | Date | Who |
 | ------------------------------------------------------------ | ----------- | ---- | --- |
 | Developer account at console.x.com (owner agreed with Dawit) | not started |      |     |
-| App "DCC (Example Corp)" created                         | not started |      |     |
+| App "DCC (Example Corp)" created                             | not started |      |     |
 | **Payment method and spending limit** set (Dawit arranges)   | not started |      |     |
 | Test account (not a company account) connected in Postiz     | not started |      |     |
 

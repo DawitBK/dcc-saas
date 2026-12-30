@@ -36,7 +36,11 @@ pick them from a list, and cannot know their id.
 `POST /api/memberships` therefore takes the person by **`email`** instead of `userId` (exactly one of the two):
 
 ```json
-{ "email": "new.person@examplecorp.example", "companyId": "<company id>", "role": "content_creator" }
+{
+  "email": "new.person@examplecorp.example",
+  "companyId": "<company id>",
+  "role": "content_creator"
+}
 ```
 
 - The person must have signed in to DCC once. Otherwise: 400 "That person has not signed in to DCC yet. Ask them to sign in once,

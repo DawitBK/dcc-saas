@@ -438,7 +438,9 @@ describe('the public link of an account (premortem PM-08)', () => {
     expect(
       accountLinkWarnings('facebook', 'https://m.facebook.com/people/Some-One/100012345/'),
     ).toHaveLength(1);
-    expect(accountLinkWarnings('facebook', 'https://www.facebook.com/ExampleCorpGroup')).toEqual([]);
+    expect(accountLinkWarnings('facebook', 'https://www.facebook.com/ExampleCorpGroup')).toEqual(
+      [],
+    );
   });
 
   it('warns when the link is on another network, says nothing when empty, and never judges a Mastodon server', () => {

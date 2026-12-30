@@ -13,8 +13,8 @@ No passwords, keys or tokens are ever written in this file: "stored on the serve
 | Step                                               | State       | Date | Who |
 | -------------------------------------------------- | ----------- | ---- | --- |
 | Meta developer account created                     | not started |      |     |
-| Business portfolio for Example Corp identified | not started |      |     |
-| Developer app "DCC (Example Corp)" created     | not started |      |     |
+| Business portfolio for Example Corp identified     | not started |      |     |
+| Developer app "DCC (Example Corp)" created         | not started |      |     |
 | App connected to the business portfolio            | not started |      |     |
 | Business Verification (only if needed, see below)  | not started |      |     |
 | App Review / Advanced Access (only if needed)      | not started |      |     |
