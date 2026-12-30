@@ -22,6 +22,7 @@ import {
   type InboxPriorityDto,
   type InboxQuery,
   type InboxRoutedMessageDto,
+  type ModerationAction,
   type ReplyInboxRequest,
   type SetInboxPriorityRequest,
 } from '@dcc/contracts';
@@ -37,6 +38,7 @@ import { FreezeService } from './freeze.service';
 import { InboxClockService, languageOf, type ClockEntry } from './inbox-clock.service';
 import { clockFor, inboxEscalationLevel, trackResponse } from './inbox-tracking';
 import { OPERATIONAL_ENGINE } from './operational-engine.provider';
+import { ProvenNetworksService } from './proven-networks.service';
 
 const DAY = 24 * 60 * 60 * 1000;
 const DEFAULT_WINDOW_DAYS = 30;
@@ -63,6 +65,7 @@ export class InboxService {
     private readonly notifications: NotificationsService,
     private readonly clock: InboxClockService,
     private readonly hours: WorkingHoursService,
+    private readonly networks: ProvenNetworksService,
     @Inject(OPERATIONAL_ENGINE) private readonly engine: OperationalEngine,
   ) {}
 
@@ -195,7 +198,21 @@ export class InboxService {
             .where('id', 'in', assigneeIds)
             .execute()
         : [];
+      const moderation = found.length
+        ? await trx
+            .selectFrom('inbox_moderation_actions')
+            .select(['social_account_id', 'engine_message_id', 'action'])
+            .where('social_account_id', 'in', accountIds)
+            .where('outcome', '=', 'done')
+            .execute()
+        : [];
+      const moderated = new Map<string, ModerationAction[]>();
+      for (const r of moderation) {
+        const key = `${r.social_account_id}:${r.engine_message_id}`;
+        moderated.set(key, [...(moderated.get(key) ?? []), r.action]);
+      }
       return {
+        moderated,
         items: new Map(items.map((i) => [`${i.social_account_id}:${i.engine_message_id}`, i])),
         targets,
         calendars,
@@ -231,6 +248,7 @@ export class InboxService {
         text: m.text,
         receivedAt: m.receivedAt.toISOString(),
         replied,
+        moderated: known.moderated.get(`${account.id}:${m.engineMessageId}`) ?? [],
         assignedTo: item?.assigned_to ?? null,
         assignedToName: item?.assigned_to ? (known.names.get(item.assigned_to) ?? null) : null,
         assignedAt: item?.assigned_at ? item.assigned_at.toISOString() : null,
@@ -707,6 +725,13 @@ export class InboxService {
 
     if (await this.freeze.isFrozen({ companyId: account.company_id, channelId }))
       throw new ForbiddenException('Publishing is frozen for this account. Replies are stopped.');
+    await this.networks.assertAllowed(access, {
+      companyId: account.company_id,
+      channelId,
+      socialAccountId: account.id,
+      action: 'reply',
+      details: { engineMessageId: input.engineMessageId },
+    });
 
     // The message must belong to THIS account's channel: otherwise a person could answer a message
     // of another company by guessing its id.

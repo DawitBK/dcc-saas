@@ -14,7 +14,7 @@ export function configureApp(app: INestApplication): void {
   const http = app.getHttpAdapter().getInstance() as Express;
 
   http.disable('x-powered-by');
-  // Hops of reverse proxy in front of the API (the Next.js rewrite, then Apache in production).
+  // Proxies that add the caller's address to X-Forwarded-For. Only Apache does; the web process hands the header on unchanged.
   http.set('trust proxy', cfg.DCC_TRUST_PROXY_HOPS);
 
   app.use(requestContextMiddleware);

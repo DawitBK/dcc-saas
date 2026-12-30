@@ -43,6 +43,7 @@ export const CONTENT_ITEM_STATUSES = [
   'rejected',
   'published',
   'archived',
+  'expired',
 ] as const;
 export type ContentItemStatus = (typeof CONTENT_ITEM_STATUSES)[number];
 
@@ -103,5 +104,6 @@ export const NOTIFICATION_EVENT_TYPES = [
   'engine.down',
   'engine.recovered',
   'account.channel_lost',
+  'publication.held',
 ] as const;
 export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];

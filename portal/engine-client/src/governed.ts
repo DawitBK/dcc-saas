@@ -18,6 +18,14 @@ export interface FreezeCheck {
   isFrozen(scope: { companyId: string; channelId: string }): Promise<boolean>;
 }
 
+/**
+ * Implemented by DCC's backend: may DCC send anything to this channel's network at all (decision D-40, the list of proven
+ * networks)? Returns the refusal in plain words, or null when it may.
+ */
+export interface NetworkCheck {
+  refusal(scope: { companyId: string; channelId: string }): Promise<string | null>;
+}
+
 export type IdempotencyRecord =
   { state: 'in_progress' } | { state: 'done'; result: PublishResult } | { state: 'unknown' };
 
@@ -56,7 +64,8 @@ export class InMemoryIdempotencyStore implements IdempotencyStore {
 
 /**
  * DCC stays the authority: the engine is only ever called for a request that is (1) not frozen,
- * (2) approved for this exact content version, and (3) not already published or in flight.
+ * (2) going to a network DCC has been proven on, (3) approved for this exact content version, and (4) not already published
+ * or in flight.
  * Everything that talks to a social network from DCC goes through this class.
  */
 export class GovernedEngine {
@@ -65,6 +74,7 @@ export class GovernedEngine {
     private readonly approvals: ApprovalVerifier,
     private readonly freeze: FreezeCheck,
     private readonly store: IdempotencyStore,
+    private readonly networks: NetworkCheck,
   ) {}
 
   /** Read-only passthrough for channel and post listings. */
@@ -81,6 +91,12 @@ export class GovernedEngine {
         'frozen',
       );
     }
+
+    const refusal = await this.networks.refusal({
+      companyId: request.companyId,
+      channelId: request.channelId,
+    });
+    if (refusal !== null) throw new GovernanceRefusedError(refusal, 'network_not_proven');
 
     const decision = await this.approvals.verify(request);
     if (!decision.ok) {

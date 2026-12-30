@@ -62,6 +62,7 @@ const TEXT = {
   hidden: '—',
   noFigure: 'Needs the permission to see reports',
   failedNote: (count: number) => `${count} failed`,
+  practiceNote: (count: number) => `${count} practice (not sent)`,
   inReviewNote: (count: number) => `${count} in review`,
   attentionNote: (count: number) => `${count} need attention`,
   notFrozen: 'Open',
@@ -244,6 +245,11 @@ function CompaniesList() {
               {(row.overview.publications.byStatus.failed ?? 0) > 0 && (
                 <span className="subline">
                   {TEXT.failedNote(row.overview.publications.byStatus.failed ?? 0)}
+                </span>
+              )}
+              {row.overview.publications.practice > 0 && (
+                <span className="subline">
+                  {TEXT.practiceNote(row.overview.publications.practice)}
                 </span>
               )}
             </>

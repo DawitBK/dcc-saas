@@ -34,6 +34,7 @@ import { needsRoleHint } from '@/lib/permissions-ui';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { accountReadiness, publicationMeaning, relativeAge } from '@/lib/work';
+import { outcomeTitle, textHeading, whenItGoesOut } from '@/lib/publication-wording';
 import './publishing-screen.css';
 import './work-shared.css';
 
@@ -63,10 +64,8 @@ const TEXT = {
     done: 'Finished',
     by: 'Requested by',
     account: 'Account',
-    now: 'Sent right away',
     notYet: 'Not finished',
   },
-  sent: 'What was sent',
   version: (n: number) => `Version ${n}`,
   previews: 'How it looked on this network',
   media: 'Pictures and videos',
@@ -326,7 +325,10 @@ export function PublicationDetail({ id }: { id: string }) {
           label={TEXT.facts.when}
           value={
             <span className="wk-fact-text">
-              {publication.scheduledAt ? formatDateTime(publication.scheduledAt) : TEXT.facts.now}
+              {whenItGoesOut(
+                publication,
+                publication.scheduledAt ? formatDateTime(publication.scheduledAt) : null,
+              )}
             </span>
           }
         />
@@ -390,7 +392,7 @@ export function PublicationDetail({ id }: { id: string }) {
           <section className="wk-card">
             <div className="wk-card-head">
               <div>
-                <h2>{TEXT.sent}</h2>
+                <h2>{textHeading(publication)}</h2>
                 {version && (
                   <p>
                     {TEXT.version(version.versionNumber)} · {personName(version.createdBy)}
@@ -523,7 +525,11 @@ export function PublicationDetail({ id }: { id: string }) {
               <ol className="wk-audit-list">
                 {(audit.data ?? []).map((event) => (
                   <li key={event.id}>
-                    <strong>{AUDIT_ACTIONS[event.action] ?? event.action}</strong>
+                    <strong>
+                      {event.action === 'publication.published'
+                        ? outcomeTitle(publication)
+                        : (AUDIT_ACTIONS[event.action] ?? event.action)}
+                    </strong>
                     <span>
                       {event.actor_user_id ? personName(event.actor_user_id) : TEXT.system} ·{' '}
                       {formatDateTime(event.occurred_at)}

@@ -77,6 +77,8 @@ For every screen that is connected to the API, check each of these. One mismatch
 
 ## E. With a real Postiz (blocked until W-03 and W-09)
 
+_Status 2026-12-15: test 29 has been run on Bluesky, a real network (`scripts/verify/bluesky-live-e2e.mjs`, 9 of 9 including the take-down and the engine reading the replies); tests 30 and 31 and every other network are not run._
+
 | #   | Test                                                                             | Expected                                                                                       |
 | --- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | 29  | List channels; publish an approved item to a test account; see it on the network | the post exists once; DCC records the engine's id                                              |

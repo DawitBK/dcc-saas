@@ -26,18 +26,22 @@ describe('GovernedEngine', () => {
   let engine: FakeEngine;
   let approved: boolean;
   let frozen: boolean;
+  let networkRefusal: string | null;
   let gate: GovernedEngine;
 
   beforeEach(() => {
     engine = new FakeEngine();
     approved = true;
     frozen = false;
+    networkRefusal = null;
     const approvals: ApprovalVerifier = {
       verify: async () =>
         approved ? { ok: true } : { ok: false, reason: 'version 2 is not approved' },
     };
     const freeze: FreezeCheck = { isFrozen: async () => frozen };
-    gate = new GovernedEngine(engine, approvals, freeze, new InMemoryIdempotencyStore());
+    gate = new GovernedEngine(engine, approvals, freeze, new InMemoryIdempotencyStore(), {
+      refusal: async () => networkRefusal,
+    });
   });
 
   it('publishes an approved request once', async () => {
@@ -56,6 +60,18 @@ describe('GovernedEngine', () => {
     frozen = true;
     await expect(gate.publish(request)).rejects.toMatchObject({ reason: 'frozen' });
     expect(engine.published).toHaveLength(0);
+  });
+
+  it('never reaches the engine for a network DCC is not proven on, and the same post goes out once the network is allowed', async () => {
+    networkRefusal = 'DCC does not send anything to LinkedIn yet.';
+    await expect(gate.publish(request)).rejects.toMatchObject({
+      reason: 'network_not_proven',
+      message: networkRefusal,
+    });
+    expect(engine.published).toHaveLength(0);
+    networkRefusal = null;
+    await expect(gate.publish(request)).resolves.toBeDefined();
+    expect(engine.published).toHaveLength(1);
   });
 
   it('a retry with the same key returns the first result and does not publish twice', async () => {
@@ -92,6 +108,7 @@ describe('GovernedEngine', () => {
       { verify: async () => ({ ok: true }) },
       { isFrozen: async () => false },
       new InMemoryIdempotencyStore(),
+      { refusal: async () => null },
     );
     const first = g.publish(request);
     await new Promise((r) => setTimeout(r, 5));

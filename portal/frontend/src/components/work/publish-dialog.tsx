@@ -5,6 +5,7 @@ import {
   PublishContentRequest,
   type ContentItemDto,
   type ContentVersionDto,
+  type EngineStatusDto,
   type FreezeDto,
   type PublicationDto,
   type SocialAccountDto,
@@ -28,8 +29,16 @@ import {
 import { formatDateTime } from '@/lib/format';
 import { PLATFORM_LABELS, publicationStatus } from '@/lib/labels';
 import { networkWarnings } from '@/lib/networks';
+import {
+  confirmKey,
+  confirmText,
+  isPracticeChannel,
+  needsConfirm,
+  whenWarnings,
+} from '@/lib/publish-reach';
 import { useAction, useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
+import { acceptedMessage } from '@/lib/publication-wording';
 import {
   publicationMeaning,
   publicationResultTitle,
@@ -65,10 +74,6 @@ const TEXT = {
   atInvalid: 'This is not a date and time.',
   freezeUnknown:
     'You may not list freezes, so this screen cannot tell if publishing is frozen. DCC checks again when you send and refuses if it is.',
-  nowWarning:
-    'Publishing now sends the post to the network straight away. It cannot be taken back from here.',
-  laterWarning:
-    'The engine will hold the post and send it at that time. You can cancel it until then.',
   networkProblems: (platform: string) => `For ${platform}, DCC found:`,
   networkNote: 'DCC does not block these: the network decides.',
   cancel: 'Cancel',
@@ -76,8 +81,6 @@ const TEXT = {
   working: 'Working…',
   publishNow: 'Publish now',
   schedule: 'Schedule',
-  published: (account: string) => `Published to ${account}.`,
-  scheduled: (account: string, when: string) => `Scheduled for ${account} at ${when}.`,
   resultError: 'What the engine said',
   recorded: 'DCC recorded this publication. Open it to follow what happens next.',
   loadingVersion: 'Reading the approved version…',
@@ -112,10 +115,12 @@ export function PublishDialog({
   /** The API recorded a publication: read the lists again. */
   onDone: (publication: PublicationDto) => void;
 }) {
-  const { companies } = useWorkspace();
+  const { can, companies } = useWorkspace();
   const showToast = useToast();
   const action = useAction();
   const versions = useApiData<ContentVersionDto[]>(`/content-items/${item.id}/versions`);
+  // Which networks this server publishes to (D-40): the reason is shown here instead of after pressing the button.
+  const engine = useApiData<EngineStatusDto>(can('account.read') ? '/engine/status' : null);
   const version = currentVersionOf(item, versions.data ?? undefined);
   const company = companies.find((entry) => entry.id === item.companyId);
 
@@ -132,11 +137,12 @@ export function PublishDialog({
                 company,
                 publications,
                 freezes: freezes ? [...freezes] : null,
+                engine: engine.data ?? null,
               }),
             ]
           : [];
       }),
-    [accounts, company, freezes, item, publications, version],
+    [accounts, company, engine.data, freezes, item, publications, version],
   );
 
   const [chosen, setChosen] = useState(initialAccountId ?? '');
@@ -144,6 +150,8 @@ export function PublishDialog({
   const [at, setAt] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [result, setResult] = useState<PublicationDto | null>(null);
+  // The account and time a real post was already asked about (see `needsConfirm`).
+  const [asked, setAsked] = useState<string | null>(null);
 
   // The engine took the post and is still sending it (often a minute or two): ask again here until it says what happened, so the person
   // is told in this box without pressing anything. The sweep records the same answer on the server every minute.
@@ -161,7 +169,7 @@ export function PublishDialog({
         if (stopped || !now || now.status === 'pending') return;
         clearInterval(timer);
         if (now.status === 'published') {
-          showToast(TEXT.published(''));
+          showToast(acceptedMessage(now, 'this account', null));
           return onDone(now);
         }
         setResult(now);
@@ -178,6 +186,8 @@ export function PublishDialog({
   const current =
     states.find((state) => state.account.id === chosen) ?? states.find((state) => state.ready);
   const accountId = current?.account.id ?? '';
+  const practice = isPracticeChannel(current?.account.engineChannelId);
+  const warning = whenWarnings(practice);
   const warnings =
     current && version
       ? networkWarnings(
@@ -215,6 +225,8 @@ export function PublishDialog({
     });
     if (!checked.ok) return setErrors(checked.errors);
     setErrors({});
+    const key = confirmKey(accountId, checked.data.scheduledAt);
+    if (needsConfirm(practice, confirmed, key)) return setAsked(key);
     let answer: PublicationDto | undefined;
     const failure = await action.run(async () => {
       answer = await apiSend<PublicationDto>(
@@ -228,12 +240,29 @@ export function PublishDialog({
     const name = current
       ? `${PLATFORM_LABELS[current.account.platform]} · ${current.account.displayName}`
       : '';
-    if (answer.status === 'published') showToast(TEXT.published(name));
+    if (answer.status === 'published') showToast(acceptedMessage(answer, name, null));
     else if (answer.status === 'scheduled')
-      showToast(TEXT.scheduled(name, formatDateTime(answer.scheduledAt)));
+      showToast(acceptedMessage(answer, name, formatDateTime(answer.scheduledAt)));
     if (answer.status === 'published' || answer.status === 'scheduled') return onDone(answer);
     setResult(answer);
   };
+
+  // The confirmation on screen belongs to what is chosen now; anything else asks again.
+  const pendingAt = later && at ? parseCompanyInput(at) : null;
+  const pendingKey = confirmKey(
+    accountId,
+    pendingAt && !Number.isNaN(pendingAt.getTime()) ? pendingAt.toISOString() : undefined,
+  );
+  const confirmed = asked === pendingKey ? asked : null;
+  const confirmation =
+    confirmed && current && !practice
+      ? confirmText(
+          PLATFORM_LABELS[current.account.platform],
+          current.account.displayName,
+          current.account.handle,
+          later && pendingAt ? formatDateTime(pendingAt.toISOString()) : null,
+        )
+      : null;
 
   const noneReady = states.length > 0 && !states.some((state) => state.ready);
 
@@ -370,7 +399,7 @@ export function PublishDialog({
                     />
                     <span>
                       <strong>{TEXT.now}</strong>
-                      <small>{TEXT.nowWarning}</small>
+                      <small>{warning.now}</small>
                     </span>
                   </label>
                   <label className="wk-radio">
@@ -382,7 +411,7 @@ export function PublishDialog({
                     />
                     <span>
                       <strong>{TEXT.later}</strong>
-                      <small>{TEXT.laterWarning}</small>
+                      <small>{warning.later}</small>
                     </span>
                   </label>
                 </fieldset>
@@ -419,6 +448,13 @@ export function PublishDialog({
                   </div>
                 )}
                 {freezes === null && <p className="wk-hint">{TEXT.freezeUnknown}</p>}
+                {confirmation && (
+                  <div role="alert">
+                    <Callout tone="warn" title={confirmation.title}>
+                      {confirmation.body}
+                    </Callout>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -438,7 +474,9 @@ export function PublishDialog({
                 className="btn btn-primary"
                 disabled={action.busy || !current || !current.ready}
               >
-                {action.busy ? TEXT.working : later ? TEXT.schedule : TEXT.publishNow}
+                {action.busy
+                  ? TEXT.working
+                  : (confirmation?.button ?? (later ? TEXT.schedule : TEXT.publishNow))}
               </button>
             </>
           )}

@@ -14,6 +14,8 @@ is what the system does: report the disagreement to Dawit, do not "fix" the scri
 3. For a failure, copy the **request id** from the message on the screen.
 4. Sign out. Hand the sheet to Avery, who files one issue per failure.
 
+**Approvers need the right kind of post.** The approval rule of a category names who decides it, so a company executive or Group marketing cannot approve a routine post. The table is in [UAT-WEEK](UAT-WEEK-2026-12-28.md).
+
 Until the screens for a step exist, that step is marked "waits for screen" and is not a failure.
 
 ## Roles at Group level

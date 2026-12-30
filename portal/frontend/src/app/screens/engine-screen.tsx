@@ -13,6 +13,7 @@ import { PLATFORM_LABELS } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
+import { provenLine } from '@/lib/engine-proof';
 import '@/app/screens/work-shared.css';
 
 const TEXT = {
@@ -261,7 +262,11 @@ export function EngineScreen() {
               <Fact label={TEXT.facts.provider} value={engine.provider} />
               <Fact
                 label={TEXT.facts.verification}
-                value={engine.verification === 'verified' ? TEXT.verified : TEXT.unverified}
+                value={
+                  engine.verification === 'verified'
+                    ? TEXT.verified
+                    : (provenLine(engine) ?? TEXT.unverified)
+                }
               />
               <Fact label={TEXT.health.label} value={TEXT.health[engine.health.state]} />
               <Fact label={TEXT.facts.publish} value={engine.canPublish ? TEXT.yes : TEXT.no} />

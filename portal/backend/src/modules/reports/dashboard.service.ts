@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { DashboardDto, Permission } from '@dcc/contracts';
 import { scopesWith, type Access } from '../../platform/authz/authz';
 import { TenantDb } from '../../platform/tenancy/tenant-db';
+import { isPracticeSql } from '../shared/practice';
 import { ctxOf } from '../shared/tenant-scope';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -65,21 +66,19 @@ export class DashboardService {
         : null;
 
       const contentIds = idsFor('content.read');
-      const publishedLast7Days = contentIds
-        ? count(
-            contentIds.length
-              ? (
-                  await trx
-                    .selectFrom('publications')
-                    .select((eb) => eb.fn.countAll().as('count'))
-                    .where('company_id', 'in', contentIds)
-                    .where('status', '=', 'published')
-                    .where('completed_at', '>=', new Date(Date.now() - WEEK_MS))
-                    .executeTakeFirst()
-                )?.count
-              : 0,
-          )
-        : null;
+      const practice = isPracticeSql('engine_operation_id');
+      const sent = contentIds?.length
+        ? await trx
+            .selectFrom('publications')
+            .select((eb) => [
+              eb.fn.countAll().filterWhere(eb.not(practice)).as('real'),
+              eb.fn.countAll().filterWhere(practice).as('practice'),
+            ])
+            .where('company_id', 'in', contentIds)
+            .where('status', '=', 'published')
+            .where('completed_at', '>=', new Date(Date.now() - WEEK_MS))
+            .executeTakeFirst()
+        : undefined;
 
       const incidentIds = idsFor('incident.read');
       const openIncidents = incidentIds
@@ -106,7 +105,8 @@ export class DashboardService {
       return {
         accounts,
         pendingApprovals,
-        publishedLast7Days,
+        publishedLast7Days: contentIds ? count(sent?.real) : null,
+        practiceLast7Days: contentIds ? count(sent?.practice) : null,
         openIncidents,
         unreadNotifications: count(unread?.count),
       };

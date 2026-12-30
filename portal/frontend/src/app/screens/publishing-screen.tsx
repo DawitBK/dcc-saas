@@ -6,6 +6,7 @@ import {
   SOCIAL_PLATFORMS,
   type ContentCategoryDto,
   type ContentItemDto,
+  type EngineStatusDto,
   type FreezeDto,
   type FreezeWithLiftDto,
   type PublicationDto,
@@ -40,6 +41,7 @@ import { queryString } from '@/lib/browser-api';
 import { excerpt, formatDateTime, shortId } from '@/lib/format';
 import { PLATFORM_LABELS, PUBLICATION_STATUS, publicationStatus } from '@/lib/labels';
 import { needsRoleHint, whoCanText } from '@/lib/permissions-ui';
+import { realAndPractice, withPractice } from '@/lib/publication-wording';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { recordOf } from '@/lib/removal';
@@ -196,6 +198,8 @@ function PublishingBoard() {
   const categories = useApiData<ContentCategoryDto[]>('/content-categories');
   const mayFreeze = can('publishing.freeze');
   const freezes = useApiData<FreezeWithLiftDto[]>(mayFreeze ? '/publishing-freezes' : null);
+  // Which networks this server publishes to (D-40), so a refusal is said before the button is pressed.
+  const engine = useApiData<EngineStatusDto>(can('account.read') ? '/engine/status' : null);
 
   const [publishing, setPublishing] = useState<ContentItemDto | null>(null);
   const [cancelling, setCancelling] = useState<PublicationDto | null>(null);
@@ -261,6 +265,7 @@ function PublishingBoard() {
               company: companies.find((entry) => entry.id === item.companyId),
               publications: everything.data ?? [],
               freezes: freezeList,
+              engine: engine.data ?? null,
             }),
           ]
         : [];
@@ -609,14 +614,18 @@ function PublishingBoard() {
   const published = shown.filter((row) => row.status === 'published');
   const failed = shown.filter((row) => row.status === 'failed' || row.status === 'pending');
   const nextScheduled = allPublications
-    .filter((row) => row.status === 'scheduled' && row.scheduledAt)
+    .filter((row) => row.status === 'scheduled' && !row.practice && row.scheduledAt)
     .sort((a, b) => a.scheduledAt!.localeCompare(b.scheduledAt!))[0];
   const weekAgo = Date.now() - 7 * 86_400_000;
   const publishedWeek = allPublications.filter(
     (row) =>
       row.status === 'published' &&
+      !row.practice &&
       new Date(row.completedAt ?? row.requestedAt).getTime() >= weekAgo,
   ).length;
+  // The figures at the top count real publications only. A tab counts the rows it lists, practice ones included.
+  const planned = realAndPractice(allPublications.filter((row) => row.status === 'scheduled'));
+  const wentOut = realAndPractice(allPublications.filter((row) => row.status === 'published'));
   const counts = {
     ready: readyItems.length,
     scheduled: allPublications.filter((row) => row.status === 'scheduled').length,
@@ -732,15 +741,18 @@ function PublishingBoard() {
         <Fact label={TEXT.facts.ready} value={counts.ready} note={TEXT.facts.readyNote} />
         <Fact
           label={TEXT.facts.scheduled}
-          value={counts.scheduled}
-          note={TEXT.facts.scheduledNote(
-            nextScheduled ? formatDateTime(nextScheduled.scheduledAt) : null,
+          value={planned.real}
+          note={withPractice(
+            TEXT.facts.scheduledNote(
+              nextScheduled ? formatDateTime(nextScheduled.scheduledAt) : null,
+            ),
+            planned.practice,
           )}
         />
         <Fact
           label={TEXT.facts.published}
-          value={counts.published}
-          note={TEXT.facts.publishedNote(publishedWeek)}
+          value={wentOut.real}
+          note={withPractice(TEXT.facts.publishedNote(publishedWeek), wentOut.practice)}
         />
         <Fact label={TEXT.facts.failed} value={counts.failed} note={TEXT.facts.failedNote} />
         {freezeList ? (

@@ -7,6 +7,7 @@ import { PLATFORM_LABELS } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
+import { provenBody, provenLine } from '@/lib/engine-proof';
 import { accountReadiness } from '@/lib/work';
 import '@/app/screens/work-shared.css';
 
@@ -81,7 +82,11 @@ export function EngineBanner({
             <>
               <span className="wk-muted">{TEXT.provider(data.provider)}</span>
               <StatusChip
-                label={data.verification === 'verified' ? TEXT.verified : TEXT.unverified}
+                label={
+                  data.verification === 'verified'
+                    ? TEXT.verified
+                    : (provenLine(data) ?? TEXT.unverified)
+                }
                 tone={data.verification === 'verified' ? 'green' : 'amber'}
               />
               {(data.health.state === 'down' || data.health.state === 'unreachable') && (
@@ -115,7 +120,9 @@ export function EngineBanner({
           {data && (
             <>
               <p className="wk-hint">
-                {data.verification === 'verified' ? TEXT.verifiedBody : TEXT.unverifiedBody}{' '}
+                {data.verification === 'verified'
+                  ? TEXT.verifiedBody
+                  : (provenBody(data) ?? TEXT.unverifiedBody)}{' '}
                 {!data.canPublish && TEXT.cannotPublishBody}{' '}
                 {(data.health.state === 'down' || data.health.state === 'unreachable') &&
                   TEXT.notAnsweringBody}

@@ -15,6 +15,7 @@ import { PageHeader } from '@/components/kit/page-header';
 import { Callout, Fact } from '@/components/kit/parts';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
+import { provenLine } from '@/lib/engine-proof';
 import { AccountDetail } from './accounts-detail';
 import { RegisterDialog } from './accounts-dialogs';
 import { AccountsGrid, GAP_LABELS, type AccountGap } from './accounts-grid';
@@ -191,7 +192,9 @@ function AccountsList() {
             tone="info"
             title={TEXT.engineLine(
               engine.data.provider,
-              engine.data.verification === 'verified' ? TEXT.verified : TEXT.unverified,
+              engine.data.verification === 'verified'
+                ? TEXT.verified
+                : (provenLine(engine.data) ?? TEXT.unverified),
               engine.data.canPublish ? TEXT.canPublish : TEXT.cannotPublish,
             )}
           >

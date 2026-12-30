@@ -3,7 +3,6 @@ import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { ModulesContainer } from '@nestjs/core';
 import {
   APPROVAL_STATES,
-  CONTENT_ITEM_EXPIRED,
   COMPANY_STATUSES,
   CONTENT_CATEGORY_STATUSES,
   CONTENT_ITEM_STATUSES,
@@ -293,7 +292,7 @@ describe('integration plan B: the API, the contracts and the database agree', ()
 
     it('content, approvals, publications, accounts, companies, incidents, categories', async () => {
       // Round 2: an approval that ran out makes the request and the item 'expired' (named in contracts/src/approval-rules.ts).
-      await same('content_items', 'status', [...CONTENT_ITEM_STATUSES, CONTENT_ITEM_EXPIRED]);
+      await same('content_items', 'status', CONTENT_ITEM_STATUSES);
       await same('approval_requests', 'status', APPROVAL_STATES);
       // Round 3: a post taken down on purpose is `removed` (named in contracts/src/post-removal.ts).
       await same('publications', 'status', PUBLICATION_RECORD_STATUSES);

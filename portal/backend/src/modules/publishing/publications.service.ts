@@ -36,11 +36,13 @@ import { usableApproval } from '../content/approval-state';
 import { MediaService } from '../content/media.service';
 import { DbIdempotencyStore } from './idempotency-store.service';
 import { FreezeService } from './freeze.service';
+import { ProvenNetworksService } from './proven-networks.service';
 import { OPERATIONAL_ENGINE } from './operational-engine.provider';
 import { companyIdsWithPermission, ctxOf, NIL, systemCheckContext } from '../shared/tenant-scope';
 import { SweepService } from '../working-hours/sweep.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PublicationRemovalService } from './publication-removal.service';
+import { closeRecalled, scheduledRecall } from './scheduled-recall';
 import { checkVersionTargets, refuseIfProblems } from '../content/network-checks';
 import { PUBLICATION_COLUMNS, toPublicationDto, type PublicationRow } from './publication-record';
 
@@ -115,8 +117,9 @@ export class PublicationsService implements OnModuleInit {
     private readonly removal: PublicationRemovalService,
     @Inject(OPERATIONAL_ENGINE) operationalEngine: OperationalEngine,
     private readonly sweep: SweepService,
+    private readonly networks: ProvenNetworksService,
   ) {
-    this.engine = new GovernedEngine(operationalEngine, approvals, freeze, idempotency);
+    this.engine = new GovernedEngine(operationalEngine, approvals, freeze, idempotency, networks);
     // Reading post states and removing a not-yet-sent post publish nothing, so they do not pass the gate.
     this.rawEngine = operationalEngine;
     this.idempotency = idempotency;
@@ -219,6 +222,21 @@ export class PublicationsService implements OnModuleInit {
     input: PublishContentRequest,
   ): Promise<PublicationRecordDto> {
     const prepared = await this.prepare(access, contentItemId, input);
+    // D-40: asked here, when a person publishes or schedules, and once more by GovernedEngine when the post is handed over.
+    const target = {
+      companyId: prepared.companyId,
+      channelId: prepared.request.channelId,
+      socialAccountId: prepared.socialAccountId,
+      action: prepared.request.scheduledAt === null ? ('publish' as const) : ('schedule' as const),
+      details: {
+        contentItemId: prepared.contentItemId,
+        contentVersionId: prepared.contentVersionId,
+      },
+    };
+    await this.networks.assertAllowed(access, target);
+
+    const known = await this.alreadyHandedOver(access, prepared.request);
+    if (known) return known;
 
     try {
       const result = await this.engine.publish(prepared.request);
@@ -259,6 +277,8 @@ export class PublicationsService implements OnModuleInit {
       if (error instanceof GovernanceRefusedError) {
         if (error.reason === 'not_approved' || error.reason === 'frozen')
           throw new ForbiddenException(error.message);
+        if (error.reason === 'network_not_proven')
+          return await this.networks.refuse(access, target, error.message);
         // 'in_progress' / 'outcome_unknown': a prior attempt already owns this key. Nothing new to
         // record - whichever attempt resolves it will update the one row that already exists.
         throw new ConflictException(error.message);
@@ -274,6 +294,44 @@ export class PublicationsService implements OnModuleInit {
         completedAt: error instanceof EngineOutcomeUnknownError ? null : new Date(),
       });
     }
+  }
+
+  /**
+   * This version was already handed over for this account: nothing is sent, and the record keeps saying what really happened to it.
+   * Without this, asking again wrote the new request over the old record: a published post became "scheduled" (and Cancel then freed
+   * its key, so it could go out twice), and a scheduled post became "waiting", which nobody can cancel.
+   */
+  private async alreadyHandedOver(
+    access: Access,
+    request: PublishRequest,
+  ): Promise<PublicationRecordDto | null> {
+    const row = await this.tenant.run(ctxOf(access), (trx) =>
+      trx
+        .selectFrom('publications')
+        .select(PUBLICATION_COLUMNS)
+        .where('idempotency_key', '=', request.idempotencyKey)
+        .executeTakeFirst(),
+    );
+    if (!row) return null;
+    if (row.status === 'published') return toPublicationDto(row);
+    if (row.status === 'scheduled') {
+      if (request.scheduledAt && request.scheduledAt.getTime() === row.scheduled_at?.getTime())
+        return toPublicationDto(row);
+      throw new ConflictException(
+        `This version is already scheduled for this account, for ${row.scheduled_at?.toISOString()}. To send it at another time, cancel it first.`,
+      );
+    }
+    // The engine has it, or had it and could not send it: planning it for later would only give the old attempt a new time.
+    if (
+      request.scheduledAt &&
+      (await this.idempotency.get(request.idempotencyKey))?.state === 'done'
+    )
+      throw new ConflictException(
+        row.status === 'failed'
+          ? 'The engine already took this version for this account and could not send it. Correct the post and have the new version approved, then schedule that.'
+          : 'This version was already handed to the engine for this account. Wait for its answer.',
+      );
+    return null;
   }
 
   /**
@@ -517,6 +575,7 @@ export class PublicationsService implements OnModuleInit {
           'p.status',
           'p.engine_operation_id',
           'p.idempotency_key',
+          'p.scheduled_at',
           'c.group_id',
         ])
         .where('p.id', '=', id)
@@ -536,26 +595,21 @@ export class PublicationsService implements OnModuleInit {
       return publication;
     });
 
-    if (row.engine_operation_id) {
-      try {
-        await this.rawEngine.deletePost(row.engine_operation_id);
-      } catch {
-        throw new BadGatewayException(
-          'The engine did not confirm the cancellation. The post may still go out: check the engine.',
-        );
-      }
-    }
-    // The same approved version may be scheduled again afterwards.
-    await this.idempotency.release(row.idempotency_key);
+    const recall = await scheduledRecall(this.rawEngine, [row]);
+    const outcome = await recall(row);
+    if (outcome === 'may_have_gone_out')
+      throw new ConflictException(
+        'This post can no longer be cancelled: its time has come and it may already have gone out. DCC asks the engine every minute and shows what happened. If it is out, use "Remove" on the publication.',
+      );
+    if (outcome === 'unconfirmed')
+      throw new BadGatewayException(
+        'The engine did not confirm the cancellation. The post may still go out: check the engine.',
+      );
 
     return this.tenant.run(ctxOf(access), async (trx) => {
-      const updated = await trx
-        .updateTable('publications')
-        .set({ status: 'cancelled', completed_at: new Date() })
-        .where('id', '=', id)
-        .where('status', '=', 'scheduled')
-        .returning(PUBLICATION_COLUMNS)
-        .executeTakeFirstOrThrow();
+      // The same approved version may be scheduled again afterwards: its key is freed together with the record.
+      const updated = await closeRecalled(trx, row, { completedAt: new Date() });
+      if (!updated) throw new ConflictException('Somebody else settled this publication first.');
       await this.audit.record(trx, {
         action: AuditActions.publicationCancelled,
         actorUserId: access.userId,
@@ -1169,15 +1223,43 @@ export class PublicationsService implements OnModuleInit {
           completed_at: outcome.completedAt,
         })
         .onConflict((oc) =>
-          oc.column('idempotency_key').doUpdateSet({
-            status: outcome.status,
-            engine_operation_id: outcome.engineOperationId,
-            error: outcome.error,
-            completed_at: outcome.completedAt,
-          }),
+          oc
+            .column('idempotency_key')
+            // One row per key, for the latest hand-over: its time and its people too, or a post that was cancelled and planned
+            // again would keep showing the old time.
+            .doUpdateSet({
+              requested_by: access.userId,
+              approved_by: prepared.approverUserId,
+              requested_at: new Date(),
+              status: outcome.status,
+              engine_operation_id: outcome.engineOperationId,
+              error: outcome.error,
+              scheduled_at: prepared.request.scheduledAt,
+              completed_at: outcome.completedAt,
+            })
+            // The answer of an earlier hand-over (two requests at the same moment) never overwrites a record that is settled.
+            .where((eb) =>
+              eb.or([
+                eb('publications.status', '=', 'pending'),
+                eb('excluded.engine_operation_id', 'is', null),
+                eb(
+                  'publications.engine_operation_id',
+                  'is distinct from',
+                  eb.ref('excluded.engine_operation_id'),
+                ),
+              ]),
+            ),
         )
         .returning(PUBLICATION_COLUMNS)
-        .executeTakeFirstOrThrow();
+        .executeTakeFirst();
+      if (!row)
+        return toPublicationDto(
+          await trx
+            .selectFrom('publications')
+            .select(PUBLICATION_COLUMNS)
+            .where('idempotency_key', '=', prepared.request.idempotencyKey)
+            .executeTakeFirstOrThrow(),
+        );
 
       // The item itself says it is published once its CURRENT version reached a network. An edit
       // afterwards makes a new version and puts the item back to draft (content.service).

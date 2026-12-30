@@ -42,7 +42,7 @@ On some Windows machines these are unusable: [WINDOWS-PORTS](WINDOWS-PORTS.md).
 ## Setting up the mirror on another PC (what bit on 2026-11-16)
 
 Git carries none of the settings. In order: create `.env.mirror` (`NODE_ENV=production`, `DCC_ENVIRONMENT=mirror`, database `dccprod` on the
-**native** PostgreSQL 5432, ports 9716/9717, `DCC_WEB_BASE_PATH=/dcc`, `DCC_WEB_DIST_DIR=.next-mirror`, `DCC_TRUST_PROXY_HOPS=2`, its own
+**native** PostgreSQL 5432, ports 9716/9717, `DCC_WEB_BASE_PATH=/dcc`, `DCC_WEB_DIST_DIR=.next-mirror`, `DCC_TRUST_PROXY_HOPS=1` (corrected 2026-12-25, it said 2), its own
 encryption key); register the `dcc` client in the **mirror SSO's** `.env.mirror` (`PRODUCT_CLIENTS_JSON`, `PRODUCT_APPS_JSON`, the same secret
 as DCC's `OIDC_CLIENT_SECRET`, redirects on `http://localhost:8090/dcc/...`); then `npm run mirror:db`, run the seed once with
 `NODE_ENV=development` (it refuses when `NODE_ENV=production`; the env file still selects `dccprod`), `npm run build:mirror`, and start with

@@ -6,9 +6,10 @@
  *
  * It runs the API's OWN start-up validation (`loadConfig`, the same function that makes the API refuse to start) on the file, then adds what that
  * function cannot know: the key file exists and is readable, the media folder is writable, the alerts that will not send, and (with `--connect`)
- * that the database, the SSO and the engine answer. It never prints a value: only names, and PASS / WARN / FAIL. Exit 1 on any FAIL.
+ * that the database, the SSO and the engine answer. It never prints a value: only names, and PASS / WARN / FAIL (one exception: the
+ * public names of the networks DCC may publish to, once the API's own check has accepted them). Exit 1 on any FAIL.
  * `--go-live` is the stricter reading for connecting the first REAL network (premortem PM-01, PM-02, PM-06; docs/devops/GO-LIVE-GATE.md): mail for
- * approvers, a metrics token, a verified engine and every migration applied are required, and `--allow-mirror` is refused.
+ * approvers, a metrics token, the list of proven networks and every migration applied are required, and `--allow-mirror` is refused.
  * Run it before every deployment and after every change to the environment file. Needs `npm run build` first (it reads the built config).
  */
 import { accessSync, constants, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -66,9 +67,10 @@ export function checkEnvironment(
     if (has(name)) add('PASS', `${name} is set`);
     else add('FAIL', `${name} is not set`, 'Production does not rely on a default for this.');
 
-  // The API's own checks: placeholders, https, no localhost, MFA, no practice channels, key provider.
+  // The API's own checks: placeholders, https, no localhost, MFA, no practice channels, key provider, the list of proven networks.
+  let config = null;
   try {
-    loadConfig({ ...env });
+    config = loadConfig({ ...env });
     add('PASS', 'The API accepts this configuration (its own start-up checks)');
   } catch (error) {
     const lines = String(error.message)
@@ -108,13 +110,13 @@ export function checkEnvironment(
         'DCC_ENGINE_POSTIZ_INBOX is not true: the inbox, moderation and take-down need the engine',
         'Stock Postiz has none of them.',
       );
-    if (env.DCC_ENGINE_ALLOW_UNVERIFIED === 'true')
-      add(
-        'WARN',
-        'DCC_ENGINE_ALLOW_UNVERIFIED=true: the engine adapter is not yet proven with a real post',
-        'Set it to false after the first verified real post.',
-      );
   }
+  if (has('DCC_ENGINE_ALLOW_UNVERIFIED'))
+    add(
+      'WARN',
+      'DCC_ENGINE_ALLOW_UNVERIFIED is no longer read: DCC_ENGINE_PROVEN_NETWORKS replaced it (decision D-40)',
+      'Remove the line, and list the networks a real post is proven on, for example DCC_ENGINE_PROVEN_NETWORKS=bluesky.',
+    );
 
   for (const group of ALERT_GROUPS) {
     const missing = group.names.filter((n) => !has(n));
@@ -133,9 +135,15 @@ export function checkEnvironment(
       'WARN',
       'METRICS_TOKEN is not set: /api/metrics is off and the monitor has nothing to read',
     );
+  if (Number(env.DCC_TRUST_PROXY_HOPS ?? 1) > 1)
+    add(
+      goLive ? 'FAIL' : 'WARN',
+      'DCC_TRUST_PROXY_HOPS is more than 1: a caller can choose the address that DCC records and limits',
+      'Set it to 1: only Apache adds the caller’s address.',
+    );
   if (env.DCC_ENABLE_API_DOCS === 'true')
     add('FAIL', 'DCC_ENABLE_API_DOCS=true: the API documentation must not be public in production');
-  if (goLive) goLiveChecks(env, add, has);
+  if (goLive) goLiveChecks(env, add, has, config);
   return results;
 }
 
@@ -143,7 +151,7 @@ export function checkEnvironment(
  * What must be true before the first real network is connected (docs/devops/GO-LIVE-GATE.md). Each line names the premortem risk it closes.
  * These are WARN in an ordinary preflight and FAIL here, because with real logins behind DCC they are no longer matters of taste.
  */
-function goLiveChecks(env, add, has) {
+function goLiveChecks(env, add, has, config) {
   const mailSet = ['DCC_SMTP_HOST', 'DCC_SMTP_PORT', 'DCC_SMTP_FROM'].every(has);
   const mailSwitchedOff = (env.DCC_NOTIFICATION_MAIL ?? 'true').trim().toLowerCase() === 'false';
   if (!mailSet)
@@ -160,11 +168,17 @@ function goLiveChecks(env, add, has) {
       'FAIL',
       'Go-live (PM-13): METRICS_TOKEN is not set, so nothing can watch whether DCC is up',
     );
-  if (env.DCC_ENGINE_ALLOW_UNVERIFIED === 'true')
+  // A list with an unknown name is refused by the API's own check above, which names it.
+  if (!has('DCC_ENGINE_PROVEN_NETWORKS'))
     add(
       'FAIL',
-      'Go-live (PM-04): DCC_ENGINE_ALLOW_UNVERIFIED=true: set it to false after the first verified real post',
-      'Record the real post in docs/testing/results first.',
+      'Go-live (PM-04): DCC_ENGINE_PROVEN_NETWORKS is empty: DCC may publish to no network',
+      'List only networks whose real post, check and take-down are recorded in docs/testing/results.',
+    );
+  else if (config)
+    add(
+      'PASS',
+      `Go-live: DCC may publish only to: ${(config.DCC_ENGINE_PROVEN_NETWORKS ?? []).join(', ')}`,
     );
   if ((env.DCC_REQUIRE_MFA ?? '').trim().toLowerCase() === 'false')
     add('FAIL', 'Go-live (PM-02): DCC_REQUIRE_MFA=false: two-factor sign-in must be required');

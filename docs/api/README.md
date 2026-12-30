@@ -14,6 +14,8 @@ contract changes agreed with Riley. Request and response types live in `portal/c
 
 Conventions: errors are `{statusCode, error, message, requestId}`; validation errors also carry `issues`; ids are UUIDs; permissions are `resource.action`; a record outside the caller's scope answers 404.
 
+More than 300 calls a minute from one address answer 429 with a `Retry-After` header. The session goes on: the web app shows "Too many requests in a short time", never the sign-in page. Only a 401 means signed out.
+
 ## Module pages
 
 - [Companies and brands](companies.md)

@@ -30,6 +30,7 @@ import { formatDateTime } from '@/lib/format';
 import { INCIDENT_SEVERITY, PLATFORM_LABELS } from '@/lib/labels';
 import { useApiData, type ApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
+import { provenLine } from '@/lib/engine-proof';
 import './governance.css';
 import './security-screen.css';
 
@@ -179,7 +180,7 @@ const TEXT = {
   engineVerified: 'Verified against a live engine',
   engineUnverified: 'Not verified against a live engine',
   engineVerifiedHint:
-    'Verified means a test was run against a real engine. Unverified means the engine is connected and read, but a real post on a real network has not been proven yet.',
+    'Verified means a real post was proven on every network. Unverified means that is not done yet: the engine is connected and read, and DCC publishes only to the networks named here, where a real post is proven.',
   enginePublish: 'Can publish',
   engineInbox: 'Inbox available',
   engineConsole: 'Engine console',
@@ -764,7 +765,7 @@ export function SecurityScreen() {
                             label={
                               engine.data.verification === 'verified'
                                 ? TEXT.engineVerified
-                                : TEXT.engineUnverified
+                                : (provenLine(engine.data) ?? TEXT.engineUnverified)
                             }
                             tone={engine.data.verification === 'verified' ? 'green' : 'amber'}
                           />

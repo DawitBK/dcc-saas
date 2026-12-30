@@ -11,7 +11,7 @@ name: dcc-engine
 services:
   postiz:
     # POSTIZ_IMAGE lets a computer run an image built from our engine (see CUSTOMIZATIONS.md) instead of the stock one.
-    image: ${POSTIZ_IMAGE:-ghcr.io/gitroomhq/postiz-app}:${POSTIZ_VERSION:-v2.25.3}
+    image: ${POSTIZ_IMAGE:-dcc-postiz}:${POSTIZ_VERSION:?set POSTIZ_VERSION in postiz.env to the first 8 characters of the commit in ENGINE-PIN}
     restart: unless-stopped
     environment:
       MAIN_URL: ${MAIN_URL:-http://localhost:4007}

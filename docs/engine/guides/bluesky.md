@@ -1,7 +1,7 @@
 # Bluesky (no developer app): the first account to connect
 
 **Status: run end to end on 2026-11-30 and 2026-12-01 on a developer PC** (a real text post, a real picture). A video was refused by Bluesky until the account's e-mail is verified (step 1).
-What DCC does with it: text up to 300 characters (Bluesky counts graphemes, so an emoji or a letter with an accent counts as one), up to 4 pictures or one video (a post carries pictures or a video, not both). DCC cannot read or moderate replies on Bluesky (the engine has no inbox for it); a person does that on bsky.app.
+What DCC does with it: text up to 300 characters (Bluesky counts graphemes, so an emoji or a letter with an accent counts as one), up to 4 pictures or one video (a post carries pictures or a video, not both). DCC reads and answers replies on Bluesky, can hide a reply (Bluesky's own hidden replies) and block a person, and can take a post down. Bluesky does not let an account delete other people's replies, and the engine does not read Bluesky direct messages; a person does those on bsky.app.
 
 ## You need
 

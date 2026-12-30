@@ -1,4 +1,10 @@
-import { BadGatewayException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   EngineRejectedError,
   supportsModeration,
@@ -18,6 +24,7 @@ import { TenantDb } from '../../platform/tenancy/tenant-db';
 import { companyIdsWithPermission, ctxOf, NIL } from '../shared/tenant-scope';
 import { findMessage, inboxOf, loadAccountFor } from './inbox-replies-support';
 import { OPERATIONAL_ENGINE } from './operational-engine.provider';
+import { ProvenNetworksService } from './proven-networks.service';
 
 const NOTES: Record<ModerationOutcome, Record<ModerationAction, string>> = {
   done: {
@@ -43,6 +50,12 @@ const NOTES: Record<ModerationOutcome, Record<ModerationAction, string>> = {
   },
 };
 
+const ALREADY: Record<ModerationAction, string> = {
+  hide: 'This comment is already hidden.',
+  delete: 'This comment is already deleted.',
+  block: 'This person is already blocked from this comment.',
+};
+
 /** The note shown to the person: for a network that offers no way, the network's own reason. */
 function noteOf(
   outcome: ModerationOutcome,
@@ -64,6 +77,7 @@ export class InboxModerationService {
   constructor(
     private readonly tenant: TenantDb,
     private readonly audit: AuditService,
+    private readonly networks: ProvenNetworksService,
     @Inject(OPERATIONAL_ENGINE) private readonly engine: OperationalEngine,
   ) {}
 
@@ -111,9 +125,30 @@ export class InboxModerationService {
           : 'Only the Digital Marketing Manager can delete comments or block people.',
       ),
     );
+    await this.networks.assertAllowed(access, {
+      companyId: account.company_id,
+      channelId: account.engine_channel_id,
+      socialAccountId: account.id,
+      action,
+      details: { engineMessageId },
+    });
     // The message must belong to THIS account's channel.
     const message = await findMessage(inbox, account.engine_channel_id, engineMessageId);
     if (!message) throw new NotFoundException('Message not found for this account.');
+
+    // What the network already did is not done again. An attempt that changed nothing may be retried.
+    const earlier = await this.tenant.run(ctxOf(access), (trx) =>
+      trx
+        .selectFrom('inbox_moderation_actions')
+        .select('id')
+        .where('social_account_id', '=', account.id)
+        .where('engine_message_id', '=', engineMessageId)
+        .where('action', '=', action)
+        .where('outcome', '=', 'done')
+        .limit(1)
+        .executeTakeFirst(),
+    );
+    if (earlier) throw new ConflictException(ALREADY[action]);
 
     let outcome: ModerationOutcome;
     let detail: string | null = null;

@@ -101,6 +101,11 @@ export const MAIL_EVENTS: Partial<Record<EventType, MailEvent>> = {
     ask: 'Open DCC to see which account, then ask an engine administrator to connect it again.',
     segment: 'social-accounts',
   },
+  'publication.held': {
+    subject: 'A scheduled post was cancelled: its network is not allowed yet',
+    ask: 'Open DCC to see which post. It stays approved and can be scheduled again.',
+    segment: 'publishing',
+  },
   'inbox.assigned': {
     subject: 'A message was assigned to you',
     ask: 'Open DCC and answer it.',

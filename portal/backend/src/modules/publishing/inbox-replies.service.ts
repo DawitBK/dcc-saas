@@ -35,6 +35,7 @@ import { WorkingHoursService } from '../working-hours/working-hours.service';
 import { findMessage, inboxOf, loadAccountFor } from './inbox-replies-support';
 import { FreezeService } from './freeze.service';
 import { OPERATIONAL_ENGINE } from './operational-engine.provider';
+import { ProvenNetworksService } from './proven-networks.service';
 
 type Trx = Transaction<DB>;
 
@@ -100,6 +101,7 @@ export class InboxRepliesService implements OnModuleInit {
     private readonly policies: ApprovalPolicyService,
     private readonly hours: WorkingHoursService,
     private readonly sweep: SweepService,
+    private readonly networks: ProvenNetworksService,
     @Inject(OPERATIONAL_ENGINE) private readonly engine: OperationalEngine,
   ) {}
 
@@ -128,6 +130,13 @@ export class InboxRepliesService implements OnModuleInit {
       })
     )
       throw new ForbiddenException('Publishing is frozen for this account. Replies are stopped.');
+    await this.networks.assertAllowed(access, {
+      companyId: account.company_id,
+      channelId: account.engine_channel_id,
+      socialAccountId: account.id,
+      action: 'reply',
+      details: { engineMessageId: input.engineMessageId },
+    });
     const message = await findMessage(inbox, account.engine_channel_id, input.engineMessageId);
     if (!message) throw new NotFoundException('Message not found for this account.');
 
@@ -406,6 +415,13 @@ export class InboxRepliesService implements OnModuleInit {
       })
     )
       throw new ForbiddenException('Publishing is frozen for this account. Replies are stopped.');
+    await this.networks.assertAllowed(access, {
+      companyId: account.company_id,
+      channelId: account.engine_channel_id,
+      socialAccountId: account.id,
+      action: 'reply',
+      details: { replyApprovalId: id },
+    });
 
     const ready: { row: RequestRow | null } = { row: null };
     try {
@@ -589,6 +605,12 @@ export class InboxRepliesService implements OnModuleInit {
       })
     )
       return fail('Publishing was frozen for this account.');
+    // So can the list of proven networks (D-40).
+    const refusal = await this.networks.refusal({
+      companyId: account.company_id,
+      channelId: account.engine_channel_id,
+    });
+    if (refusal !== null) return fail(refusal);
     let message;
     try {
       message = await findMessage(inbox, account.engine_channel_id, row.engine_message_id);

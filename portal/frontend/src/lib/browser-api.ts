@@ -2,6 +2,7 @@
 
 import { REAUTH_REQUIRED_CODE, type ApiError } from '@dcc/contracts';
 import { currentPathWithoutBasePath, withBasePath } from './base-path';
+import { TOO_MANY_REQUESTS } from './session-wording';
 
 const TEXT = {
   sessionEnded: 'Your session has ended. Sign in again to continue.',
@@ -91,6 +92,9 @@ function refusal(status: number, body: unknown, requestIdHeader: string | null):
     window.location.assign(withBasePath('/?error=session'));
     return new ApiRequestError(TEXT.sessionEnded, details);
   }
+
+  // The API's own words here are the library's ("ThrottlerException: Too Many Requests").
+  if (status === 429) return new ApiRequestError(TOO_MANY_REQUESTS, details);
 
   return new ApiRequestError(apiError?.message || TEXT.fallback(status), details);
 }

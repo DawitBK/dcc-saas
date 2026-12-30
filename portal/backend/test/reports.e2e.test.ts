@@ -113,11 +113,30 @@ describe('reports: operations overview', () => {
     const companyA = overview[0];
     expect(companyA.companyId).toBe(f.companyA);
     expect(companyA.contentItems.byStatus.draft).toBe(1);
-    // The second item was published above, and a published item says so in its own status.
-    expect(companyA.contentItems.byStatus.published).toBe(1);
-    expect(companyA.contentItems.byStatus.approved).toBeUndefined();
-    expect(companyA.contentItems.total).toBe(2);
-    expect(companyA.publications.byStatus.published).toBe(1);
+    // The second item was published above, but only through the practice engine: counted apart, never as published.
+    expect(companyA.contentItems).toEqual({ total: 2, byStatus: { draft: 1 }, practice: 1 });
+    expect(companyA.publications).toEqual({ total: 0, byStatus: {}, practice: 1 });
+
+    // The same post with one real publication beside the practice one is published.
+    const owner = new pg.Client({ connectionString: ownerUrl() });
+    await owner.connect();
+    await owner.query(
+      `insert into publications (company_id, content_version_id, content_item_id, social_account_id, requested_by, idempotency_key, status, engine_operation_id, completed_at)
+       select company_id, content_version_id, content_item_id, social_account_id, requested_by, idempotency_key || ':real', status, 'engine-post-1', completed_at
+         from publications where content_item_id = $1`,
+      [toApprove.id],
+    );
+    const [withReal] = await json(await call('/api/reports/overview', 'adminA'));
+    expect(withReal.contentItems).toEqual({
+      total: 2,
+      byStatus: { draft: 1, published: 1 },
+      practice: 0,
+    });
+    expect(withReal.publications).toEqual({ total: 1, byStatus: { published: 1 }, practice: 1 });
+    const home = await json(await call('/api/dashboard', 'adminA'));
+    expect(home).toMatchObject({ publishedLast7Days: 1, practiceLast7Days: 1 });
+    await owner.query(`delete from publications where engine_operation_id = 'engine-post-1'`);
+    await owner.end();
     expect(companyA.socialAccounts.total).toBeGreaterThanOrEqual(1);
     expect(draft.status).toBe('draft');
   });

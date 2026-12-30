@@ -21,6 +21,8 @@ const TEXT = {
   delete: 'Delete comment',
   block: 'Block this person',
   hideBusy: 'Hiding…',
+  hidden: 'Comment hidden',
+  blocked: 'Person blocked',
   reasonLabel: 'Why (a few words, kept in the record)',
   reasonHint: 'A reason is required: deleting a comment or blocking a person cannot be undone.',
   reasonShort: 'Write a reason of at least 5 characters.',
@@ -63,6 +65,9 @@ export function ModerationBar({
   const mayHide = can('inbox.moderate', message.companyId) && message.kind === 'comment';
   const mayRemove = can('inbox.remove', message.companyId);
   if (!mayHide && !mayRemove) return null;
+  // What the network already did: from the list, and from the answer just received (before the list is read again).
+  const done = new Set<ModerationAction>(message.moderated);
+  if (result?.outcome === 'done') done.add(result.action);
 
   const run = async (kind: ModerationAction, body: Record<string, unknown>) => {
     setResult(null);
@@ -99,17 +104,17 @@ export function ModerationBar({
           <button
             type="button"
             className="btn btn-outline"
-            disabled={action.busy}
+            disabled={action.busy || done.has('hide')}
             onClick={() => void run('hide', target)}
           >
-            {action.busy ? TEXT.hideBusy : TEXT.hide}
+            {done.has('hide') ? TEXT.hidden : action.busy ? TEXT.hideBusy : TEXT.hide}
           </button>
         )}
         {mayRemove && message.kind === 'comment' && (
           <button
             type="button"
             className="btn btn-danger"
-            disabled={action.busy}
+            disabled={action.busy || done.has('delete')}
             onClick={() => {
               setAsking('delete');
               setErrors({});
@@ -123,14 +128,14 @@ export function ModerationBar({
           <button
             type="button"
             className="btn btn-danger"
-            disabled={action.busy}
+            disabled={action.busy || done.has('block')}
             onClick={() => {
               setAsking('block');
               setErrors({});
               action.clear();
             }}
           >
-            {TEXT.block}
+            {done.has('block') ? TEXT.blocked : TEXT.block}
           </button>
         )}
       </div>

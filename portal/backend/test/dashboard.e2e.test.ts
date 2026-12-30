@@ -105,6 +105,7 @@ describe('dashboard and registry gaps', () => {
       accounts: null,
       pendingApprovals: null,
       publishedLast7Days: null,
+      practiceLast7Days: null,
       openIncidents: null,
       unreadNotifications: 0,
     });

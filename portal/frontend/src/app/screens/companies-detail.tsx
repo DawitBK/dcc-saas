@@ -46,6 +46,7 @@ import {
   type StatusLabel,
 } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
+import { PRACTICE_ONLY_CONTENT, withPractice } from '@/lib/publication-wording';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { GrantDialog, RemoveRoleDialog } from './access-dialogs';
@@ -556,7 +557,10 @@ function CompanyHub({ company }: { company: CompanyDto }) {
           value={publications ? publications.total : TEXT.hidden}
           note={
             publications
-              ? TEXT.factPublicationsNote(publications.byStatus.failed ?? 0)
+              ? withPractice(
+                  TEXT.factPublicationsNote(publications.byStatus.failed ?? 0),
+                  publications.practice,
+                )
               : TEXT.noFigure
           }
         />
@@ -682,13 +686,18 @@ function CompanyHub({ company }: { company: CompanyDto }) {
 
 /* ------------------------------------------------------------------ overview */
 
-function countRows(counts: Record<string, number>, table: Record<string, StatusLabel>) {
-  return Object.entries(counts)
+function countRows(
+  counts: Record<string, number>,
+  table: Record<string, StatusLabel>,
+  practice = 0,
+) {
+  const rows = Object.entries(counts)
     .filter(([, value]) => value > 0)
     .map(([key, value]) => {
       const label = labelFrom(table, key);
       return { label: label.label, value, tone: label.tone };
     });
+  return practice > 0 ? [...rows, { ...PRACTICE_ONLY_CONTENT, value: practice }] : rows;
 }
 
 function OverviewTab({
@@ -727,6 +736,7 @@ function OverviewTab({
     title: string;
     counts: Record<string, number>;
     table: Record<string, StatusLabel>;
+    practice?: number;
   }[] = overview
     ? [
         {
@@ -734,11 +744,17 @@ function OverviewTab({
           counts: overview.socialAccounts.byStatus,
           table: ACCOUNT_STATUS,
         },
-        { title: TEXT.opsContent, counts: overview.contentItems.byStatus, table: CONTENT_STATUS },
+        {
+          title: TEXT.opsContent,
+          counts: overview.contentItems.byStatus,
+          table: CONTENT_STATUS,
+          practice: overview.contentItems.practice,
+        },
         {
           title: TEXT.opsPublications,
           counts: overview.publications.byStatus,
           table: PUBLICATION_STATUS,
+          practice: overview.publications.practice,
         },
         ...(overview.incidents
           ? [
@@ -782,7 +798,7 @@ function OverviewTab({
           ) : (
             <div className="rg-two">
               {blocks.map((block) => {
-                const rows = countRows(block.counts, block.table);
+                const rows = countRows(block.counts, block.table, block.practice);
                 return (
                   <div key={block.title}>
                     <h3 className="rg-section-title">{block.title}</h3>
@@ -1582,10 +1598,12 @@ function PublishingTab({
         </SectionPanel>
         <SectionPanel title={TEXT.pubPublications}>
           {publications ? (
-            publications.total === 0 ? (
+            publications.total + publications.practice === 0 ? (
               <p className="rg-note">{TEXT.opsNone}</p>
             ) : (
-              <BarList rows={countRows(publications.byStatus, PUBLICATION_STATUS)} />
+              <BarList
+                rows={countRows(publications.byStatus, PUBLICATION_STATUS, publications.practice)}
+              />
             )
           ) : (
             <NoAccessNote permission="report.read" what={TEXT.pubPublications} />

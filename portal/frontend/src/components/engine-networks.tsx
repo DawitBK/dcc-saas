@@ -1,10 +1,16 @@
 'use client';
 
-import type { EngineAllowanceDto, EngineNetworkDto, NetworkFeatures } from '@dcc/contracts';
+import {
+  NETWORK_PROOFS,
+  type EngineAllowanceDto,
+  type EngineNetworkDto,
+  type NetworkFeatures,
+} from '@dcc/contracts';
 import { ErrorBox } from '@/components/error-box';
 import { DataGrid, type GridColumn, type GridFilter } from '@/components/kit/data-grid';
 import { StatusChip } from '@/components/status-chip';
 import { EmptyBlock, Skeletons } from '@/components/work/parts';
+import { formatDay } from '@/lib/format';
 import { useApiData } from '@/lib/use-api';
 
 const TEXT = {
@@ -17,6 +23,7 @@ const TEXT = {
     app: 'Developer app',
     channels: 'Channels',
     linked: 'Accounts linked',
+    proven: 'DCC may publish',
     can: 'What DCC can do',
   },
   filters: { app: 'Developer app' },
@@ -30,6 +37,10 @@ const TEXT = {
   redirect: 'Tell the network to send people back to',
   linkedOf: (linked: number, registered: number) => `${linked} of ${registered}`,
   noRegistered: 'No account registered',
+  provenYes: (day: string) => `Yes, proven ${day}`,
+  provenOff: 'Proven, not switched on here',
+  provenNo: 'Not yet proven',
+  provenNone: 'Practice only',
   yes: 'Yes',
   no: 'No',
   empty: 'No networks',
@@ -66,6 +77,19 @@ const READINESS = {
   not_reported: { label: TEXT.notReported, tone: 'gray' as const },
 };
 
+/** The server's own list (DCC_ENGINE_PROVEN_NETWORKS): a network that is not on it is refused, whatever the engine can do. */
+const provenState = (row: EngineNetworkDto): { label: string; tone: 'green' | 'amber' | 'gray' } =>
+  row.proven === null
+    ? { label: TEXT.provenNone, tone: 'gray' }
+    : row.proven
+      ? {
+          label: TEXT.provenYes(formatDay(NETWORK_PROOFS[row.platform]?.provenOn)),
+          tone: 'green',
+        }
+      : NETWORK_PROOFS[row.platform]
+        ? { label: TEXT.provenOff, tone: 'amber' }
+        : { label: TEXT.provenNo, tone: 'amber' };
+
 /**
  * `GET /engine/networks`: the plug-in page for developer apps. Everything the registry says DCC can do per network, next to whether the engine
  * has that network's developer app and what it reports the network allows. Nothing here is a secret: only names of what is missing.
@@ -100,6 +124,13 @@ export function EngineNetworks({ consoleUrl }: { consoleUrl: string | null }) {
           </>
         );
       },
+    },
+    {
+      id: 'proven',
+      header: TEXT.columns.proven,
+      sortValue: (row) => (row.proven ? 0 : 1),
+      exportValue: (row) => provenState(row).label,
+      cell: (row) => <StatusChip {...provenState(row)} />,
     },
     {
       id: 'channels',

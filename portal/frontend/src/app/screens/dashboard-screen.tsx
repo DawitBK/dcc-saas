@@ -1,6 +1,11 @@
 'use client';
 
-import type { ContentItemDto, DashboardDto, OperationsOverviewDto } from '@dcc/contracts';
+import type {
+  ContentItemDto,
+  DashboardDto,
+  OperationsOverviewDto,
+  PublicationDto,
+} from '@dcc/contracts';
 import { DataTable } from '@/components/data-table';
 import { EmptyState, LoadingState } from '@/components/empty-state';
 import { EngineStrip } from '@/components/engine-strip';
@@ -11,7 +16,8 @@ import { StatCard } from '@/components/stat-card';
 import { StatusChip } from '@/components/status-chip';
 import { byNewest, currentVersionOf, useContentVersions } from '@/lib/content';
 import { excerpt, formatDateTime } from '@/lib/format';
-import { CONTENT_STATUS } from '@/lib/labels';
+import { contentStatus } from '@/lib/labels';
+import { withPractice } from '@/lib/publication-wording';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 
@@ -55,11 +61,16 @@ const TEXT = {
   noText: '(text not loaded)',
 };
 
-function byStatus(counts: { total: number; byStatus: Record<string, number> }): string {
+function byStatus(counts: {
+  total: number;
+  byStatus: Record<string, number>;
+  practice?: number;
+}): string {
   const parts = Object.entries(counts.byStatus)
     .filter(([, count]) => count > 0)
     .map(([status, count]) => `${count} ${status.replaceAll('_', ' ')}`);
-  return parts.length ? parts.join(' · ') : '';
+  if (counts.practice) parts.push(`${counts.practice} practice (not sent)`);
+  return parts.join(' · ');
 }
 
 /** Home: `GET /api/dashboard`, `GET /api/reports/overview` (report.read), `GET /api/content-items` (content.read). */
@@ -70,6 +81,8 @@ export function DashboardScreen() {
     can('report.read') ? '/reports/overview' : null,
   );
   const content = useApiData<ContentItemDto[]>(can('content.read') ? '/content-items' : null);
+  // Only to tell a practice post from a real one; if it cannot be read, the plain state is shown.
+  const publications = useApiData<PublicationDto[]>(can('content.read') ? '/publications' : null);
   const recent = byNewest(
     (content.data ?? []).filter((item) => !companyId || item.companyId === companyId),
   ).slice(0, 5);
@@ -118,7 +131,7 @@ export function DashboardScreen() {
               <StatCard
                 label={TEXT.published}
                 value={String(numbers.publishedLast7Days)}
-                foot={TEXT.publishedFoot}
+                foot={withPractice(TEXT.publishedFoot, numbers.practiceLast7Days ?? 0)}
                 icon="↗"
               />
             )}
@@ -232,7 +245,7 @@ export function DashboardScreen() {
                 },
                 {
                   header: TEXT.status,
-                  cell: (row) => <StatusChip status={CONTENT_STATUS[row.status]} />,
+                  cell: (row) => <StatusChip status={contentStatus(row, publications.data)} />,
                 },
                 { header: TEXT.updated, cell: (row) => formatDateTime(row.updatedAt) },
               ]}

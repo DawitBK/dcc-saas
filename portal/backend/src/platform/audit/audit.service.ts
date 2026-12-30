@@ -52,6 +52,9 @@ export const AuditActions = {
   publicationScheduled: 'publication.scheduled',
   publicationCancelled: 'publication.cancelled',
   publicationFreezeCancelFailed: 'publication.freeze_cancel_failed',
+  // D-40 (2026-12-25): the list of proven networks
+  publishingNetworkRefused: 'publishing.network_refused',
+  publicationNetworkHoldFailed: 'publication.network_hold_failed',
   inboxReplyRequested: 'inbox.reply_requested',
   inboxReplySent: 'inbox.reply_sent',
   inboxReplyFailed: 'inbox.reply_failed',
