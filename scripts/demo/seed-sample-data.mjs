@@ -18,6 +18,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import pg from 'pg';
+import { NETWORKS } from '@dcc/contracts';
+import { neededFor } from './sample-media.mjs';
 
 const guard = createRequire(import.meta.url)('../db/guard-lib.cjs');
 
@@ -197,6 +199,20 @@ async function api(who, method, path, body, tolerate = []) {
   return { status: response.status, data };
 }
 
+/** Uploads one file as this person, the way the composer does. Answers the id of the file. */
+async function upload(who, companyId, file) {
+  const form = new FormData();
+  form.append('file', new Blob([file.bytes], { type: file.type }), file.name);
+  const response = await fetch(`${apiBase}/media?companyId=${companyId}`, {
+    method: 'POST',
+    body: form,
+    headers: { cookie: sessions.get(who).cookie, origin },
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(`Upload as ${who}: ${response.status} ${data?.message ?? ''}`);
+  return data.id;
+}
+
 async function main() {
   await db.connect();
   const countsBefore = await guard.rowCounts(db);
@@ -296,16 +312,23 @@ async function main() {
       continue;
     }
     const t = TEXT[c.topic];
-    const draft = async (body, key, account = 0) =>
-      (
+    const draft = async (body, key, account = 0) => {
+      const { file, settings } = neededFor(NETWORKS[c.accounts[account][0]], c.name);
+      const mediaIds = file ? [await upload(who('creator'), company.id, file)] : [];
+      return (
         await api(who('creator'), 'POST', '/content-items', {
           companyId: company.id,
           brandId: brandIds[0],
           body,
           targetAccountIds: [accounts[account]],
           categoryId: category[key],
+          ...(mediaIds.length ? { mediaIds } : {}),
+          ...(Object.keys(settings).length
+            ? { networkSettings: { [accounts[account]]: settings } }
+            : {}),
         })
       ).data;
+    };
     const submit = async (item) =>
       (await api(who('creator'), 'POST', `/content-items/${item.id}/submit`)).data;
     const approve = (request, by = 'manager') =>

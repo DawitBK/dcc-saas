@@ -7,6 +7,7 @@ import { SectionPanel } from '@/components/section-panel';
 import { StatusChip } from '@/components/status-chip';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
+import { provenShort } from '@/lib/engine-proof';
 
 const TEXT = {
   title: 'Publishing engine',
@@ -58,7 +59,11 @@ export function EngineStrip() {
             <Fact label={TEXT.engine} value={status.data.provider} />
             <Fact
               label={TEXT.proven}
-              value={status.data.verification === 'verified' ? TEXT.provenYes : TEXT.provenNo}
+              value={
+                status.data.verification === 'verified'
+                  ? TEXT.provenYes
+                  : (provenShort(status.data) ?? TEXT.provenNo)
+              }
             />
             <Fact
               label={TEXT.networks}

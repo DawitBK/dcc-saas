@@ -16,6 +16,11 @@ never confused.
 Response: `OperationsOverviewDto[]`, each with `socialAccounts` / `contentItems` / `publications` -
 every one shaped `{ total, byStatus: Record<string, number> }`. `incidents` has the same shape but is `null` for a company where the caller does not hold `incident.read` (`report.read` alone does not show incident numbers).
 
+Practice is counted apart (2026-12-25), so a screen never says "published" for a post that reached no network:
+
+- `publications.total` and `publications.byStatus` count real publications; `publications.practice` counts the ones only the practice engine took.
+- `contentItems.practice` counts the posts that were published only in practice. They stay in `contentItems.total` and are not in `contentItems.byStatus.published`.
+
 ## Analytics endpoint (H-12)
 
 | Method | Path                                                  | Permission    | Notes                                                                                                             |

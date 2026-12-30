@@ -1,4 +1,5 @@
-import { getMe } from '@/lib/api';
+import { SessionWait } from '@/components/session-wait';
+import { getSession } from '@/lib/api';
 import { BASE_PATH } from '@/lib/base-path';
 import { redirect } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -11,7 +12,7 @@ export default async function Home({
 }: {
   searchParams: Promise<{ error?: string; companyId?: string }>;
 }) {
-  const me = await getMe();
+  const { me, problem } = await getSession();
   const { error, companyId } = await searchParams;
 
   if (me) {
@@ -19,6 +20,8 @@ export default async function Home({
     const companyQuery = companyId ? `?companyId=${encodeURIComponent(companyId)}` : '';
     redirect(`/dashboard${companyQuery}`);
   }
+
+  if (problem) return <SessionWait problem={problem} />;
 
   // A plain <a href> does NOT get the base path from Next, so the sign-in link adds it.
   const basePath = BASE_PATH;

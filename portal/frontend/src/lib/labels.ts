@@ -8,6 +8,7 @@ import type {
   IncidentSeverity,
   IncidentStatus,
   NotificationEventType,
+  PublicationDto,
   PublicationStatus,
   ReconcileResultDto,
   Role,
@@ -15,6 +16,7 @@ import type {
   SocialPlatform,
   UserDto,
 } from '@dcc/contracts';
+import { PRACTICE_ONLY_CONTENT, isPracticeOnly } from './publication-wording';
 
 /**
  * One label and one chip colour for every value the contracts define.
@@ -36,6 +38,16 @@ export const CONTENT_STATUS: Record<ContentItemStatus | 'expired', StatusLabel> 
   archived: { label: 'Archived', tone: 'gray' },
   expired: { label: 'Approval expired', tone: 'red' },
 };
+
+/** The state of a post as a person should read it: "Published" only when at least one send was a real one. */
+export function contentStatus(
+  item: { id: string; status: ContentItemStatus },
+  publications: readonly Pick<PublicationDto, 'contentItemId' | 'status' | 'practice'>[] | null,
+): StatusLabel {
+  return isPracticeOnly(item, publications ?? [])
+    ? PRACTICE_ONLY_CONTENT
+    : CONTENT_STATUS[item.status];
+}
 
 export const APPROVAL_REQUEST_STATUS: Record<ApprovalState, StatusLabel> = {
   pending: { label: 'Waiting for a decision', tone: 'amber' },
@@ -187,6 +199,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   'publication.correction_requested': 'Correction of a published post asked for',
   'alert.delivery_failed': 'An alert could not be delivered',
   'account.channel_lost': 'An account lost its connection to the engine',
+  'publication.held': 'A scheduled post was cancelled: its network is not allowed yet',
   'engine.down': 'The publishing engine is not answering',
   'engine.recovered': 'The publishing engine answers again',
 };

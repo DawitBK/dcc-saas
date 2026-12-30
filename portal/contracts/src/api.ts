@@ -456,6 +456,16 @@ export interface EngineStatusDto {
   inbox: boolean;
   /** Where an engine administrator connects networks (the engine's own web address); null when there is none. */
   consoleUrl: string | null;
+  /**
+   * The networks this server sends to with the real engine (`DCC_ENGINE_PROVEN_NETWORKS`, decision D-40): DCC refuses every other
+   * network. null = the practice engine, which reaches no network and has no list.
+   */
+  provenNetworks: (typeof SOCIAL_PLATFORMS)[number][] | null;
+  /**
+   * A practice setting is on beside the real engine (never in production): a practice account may be allowed although its network is
+   * not on the list, and only the server can tell which. The screens then leave the refusal to the server.
+   */
+  practiceAllowed: boolean;
   notes: string[];
 }
 
@@ -494,6 +504,8 @@ export interface EngineNetworkDto {
   label: string;
   features: NetworkFeatures;
   readiness: 'ready' | 'needs_app' | 'not_reported';
+  /** Is it on the server's list of proven networks (D-40)? null = the practice engine, which has no list. */
+  proven: boolean | null;
   providers: EngineNetworkProviderDto[];
   /** Channels of this network in the engine. */
   channels: number;
@@ -799,6 +811,8 @@ export interface InboxMessageDto {
   text: string;
   receivedAt: string;
   replied: boolean;
+  /** Moderation the network has already taken on this message; each of these is not offered or accepted again. */
+  moderated?: ('hide' | 'delete' | 'block')[];
   /**
    * H-14 tracking. Always sent by the API; optional here only so existing code that builds this type keeps compiling.
    * `assignedTo` is a user id (null = nobody). `firstResponseAt` is known only for a reply sent through DCC: a message
@@ -881,8 +895,10 @@ export interface OperationsOverviewDto {
   companyId: string;
   companyName: string;
   socialAccounts: { total: number; byStatus: Record<string, number> };
-  contentItems: { total: number; byStatus: Record<string, number> };
-  publications: { total: number; byStatus: Record<string, number> };
+  /** `practice`: published only through the practice engine. In `total`, not in `byStatus.published`. */
+  contentItems: { total: number; byStatus: Record<string, number>; practice: number };
+  /** `total` and `byStatus` count real publications. `practice` counts the ones that went to no network. */
+  publications: { total: number; byStatus: Record<string, number>; practice: number };
   /** Counts of incidents by status; null for a company where the caller does not hold `incident.read`. */
   incidents: { total: number; byStatus: Record<string, number> } | null;
 }
@@ -943,12 +959,14 @@ export interface RegistryGapDto {
 
 /**
  * The home-screen numbers. A section is `null` (not 0) when the caller holds no permission to see it,
- * so the UI can hide it instead of showing a misleading zero. `publishedLast7Days` is a rolling window.
+ * so the UI can hide it instead of showing a misleading zero. `publishedLast7Days` is a rolling window and
+ * counts real publications; the practice ones of the same window are in `practiceLast7Days`.
  */
 export interface DashboardDto {
   accounts: { total: number; active: number; needsAttention: number } | null;
   pendingApprovals: number | null;
   publishedLast7Days: number | null;
+  practiceLast7Days: number | null;
   openIncidents: number | null;
   unreadNotifications: number;
 }

@@ -31,6 +31,7 @@ import { EngineChannelWatchService } from './engine-channel-watch.service';
 import { EngineHealthController } from './engine-health.controller';
 import { EngineHealthService } from './engine-health.service';
 import { PublicationsService } from './publications.service';
+import { ProvenNetworksService } from './proven-networks.service';
 
 /** Publishing records, the freeze switch, and the only path to the engine (GovernedEngine). */
 @Module({
@@ -50,6 +51,7 @@ import { PublicationsService } from './publications.service';
     PublicationsService,
     PublicationRemovalService,
     FreezeService,
+    ProvenNetworksService,
     EngineService,
     EngineHealthService,
     EngineChannelWatchService,

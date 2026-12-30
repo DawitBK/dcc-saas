@@ -16,8 +16,11 @@ of that date: the networks change them, so read the network's own page when you 
 3. **Check:** `npm run engine:apps -- status` says READY for the network, and **DCC > Publishing engine > Networks** shows "Ready to connect".
 4. **Connect the account:** an engine administrator opens the engine's web address, chooses the network and presses allow. The channel appears in
    DCC > Publishing engine > Channels; open the registered account and link it. Write a post, get it approved, publish.
+   DCC refuses a network without a recorded proof, so do the first post on a test computer, on a branch, as in
+   [publishing](../api/publishing.md), "Adding a network".
    Then prove it: `POSTIZ_VERIFY_CHANNEL_ID=<channel id> npm run verify:live -w @dcc/engine-client` and one small real post, and write the
    result in `operational-engine/CUSTOMIZATIONS.md` (nothing is marked verified before that).
+   Only after that pull request is merged and deployed, add the network to the list on the live server and restart DCC.
 
 Nothing else changes: the registry of networks (`portal/contracts/src/networks.ts`), the checks, the composer, the previews, moderation and
 removal are already in place. A network DCC does not offer something for says so on the screen, with the network's own reason.

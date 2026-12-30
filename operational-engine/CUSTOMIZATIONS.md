@@ -28,7 +28,7 @@ No Postiz source code is in this repository. Code changes (the unified inbox, W-
 2. `docker compose -f compose.postiz.yml --env-file postiz.env up -d`. The first start downloads about 3 GB and takes a few minutes.
 3. Open `http://localhost:4007`, create the one engine administrator account, then set `DISABLE_REGISTRATION=true` and run step 2 again.
 4. In Postiz: Settings, Public API: copy the API key. Put it in DCC's `.env` (never in Git):
-   `ENGINE_PROVIDER=postiz`, `POSTIZ_BASE_URL=http://localhost:4007/api/public/v1`, `POSTIZ_API_KEY=<the key>`, `DCC_ENGINE_ALLOW_UNVERIFIED=true`.
+   `ENGINE_PROVIDER=postiz`, `POSTIZ_BASE_URL=http://localhost:4007/api/public/v1`, `POSTIZ_API_KEY=<the key>`, `DCC_ENGINE_PROVEN_NETWORKS=bluesky`.
 5. Check the adapter against it (from the repository root):
    `POSTIZ_BASE_URL=http://localhost:4007/api/public/v1 POSTIZ_API_KEY=<the key> npm run verify:live -w @dcc/engine-client`
 
@@ -42,7 +42,7 @@ uses** (`Dockerfile.dev`, `--build-arg NEXT_PUBLIC_VERSION=<tag>`), then point t
 1. In `operational-engine/postiz-app/` (the engine clone): `git worktree add <folder outside the repository> v2.25.3`, then in that folder
    `docker build -f Dockerfile.dev --build-arg NEXT_PUBLIC_VERSION=v2.25.3 -t dcc-postiz:v2.25.3-local .`
    (about 15 minutes, about 7 GB on disk; Docker Desktop needs at least 8 GB of memory).
-2. In `postiz.env` set `POSTIZ_IMAGE=dcc-postiz` and `POSTIZ_VERSION=v2.25.3-local`, then run the `up -d` of step 2 above. Only the Postiz
+2. In `postiz.env` set `POSTIZ_IMAGE=dcc-postiz` and `POSTIZ_VERSION` to the tag you built (for the pinned engine, the first 8 characters of `ENGINE-PIN`; the compose file refuses to start without it and never falls back to the upstream image), then run the `up -d` of step 2 above. Only the Postiz
    container is recreated; its database, uploads and the API key stay.
 3. Check with `npm run verify:live -w @dcc/engine-client`. To go back to the stock image, delete the two lines and run `up -d` again.
 
@@ -118,3 +118,40 @@ Found by the first real posts through DCC (the record); each has a spec in the e
 | Size limits for audio (40 MB) and documents (50 MB)                                                                                                                                                                                                                 | A type without a limit is refused as unsupported                                                                                                                                           | `upload/custom.upload.validation.ts`                                                                                                                                                            |
 
 Not changed, on purpose: Bluesky and most providers still recognise a **video** only by its `.mp4` ending; DCC says per network which video types it sends (`videoTypes` in the registry).
+
+## Changes of 2026-12-14 (engine pull requests `DawitBK/postiz-app#6` and `#7`, pinned at `d18a0b2e`)
+
+Found by the first live take-down on Bluesky: DCC asked the engine to delete the post it had made, and the engine answered that Bluesky offers no way. That was wrong. Bluesky does allow it, the engine simply had no Bluesky entry in its list of per-network actions.
+
+| Change                                                                                                                                                                                                                         | Why                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New `actions/bluesky.actions.ts`: removing a post signs in to the account with its stored (encrypted) login and deletes the post by its `at://` address. Hiding, replying and the other inbox actions stay "not supported yet" | The system must be able to take down a post it made. A post the engine published for a company has to be removable from DCC, not only in the Bluesky app |
+| The inbox lookup passes the account's stored login details to the network action                                                                                                                                               | Bluesky is the one network that signs in with a stored handle and app password, not a token                                                              |
+| `package.json` overrides raise `cross-spawn`, `ws` and `dompurify` to fixed versions (engine PR 7)                                                                                                                             | The engine's own security check started failing on new advisories (1 critical, 6 high); with the overrides no high or critical finding remains           |
+
+Proof: four specs in `actions.spec.ts`, and `scripts/verify/bluesky-live-e2e.mjs`, which posts one labelled post, has DCC take it down, and reads the public feed to confirm it is gone.
+
+## Changes of 2026-12-14, second round (engine pull requests `DawitBK/postiz-app#8` and `#9`, pinned at `92650268`)
+
+| Change                                                                                                                                                                                                                             | Why                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bluesky inbox reader (`inbox/readers/bluesky.inbox.ts`): reads the replies under the account's published posts (six levels deep), tells the account's own replies apart, and answers a reply with Bluesky's thread root and parent | DCC could post to Bluesky but not read or answer what people replied                                                                                                           |
+| Bluesky actions: hide a reply (added to the thread gate of the post, keeping who may reply and replies already hidden), block a person (a block record, skipped when already blocked, never the account itself)                    | The two moderation calls Bluesky offers. Deleting other people's replies is not offered because Bluesky has no such call; direct messages are not read (separate chat service) |
+| One shared set of signed-in Bluesky sessions (`inbox/bluesky.session.ts`, `bluesky.connections.ts`), kept 20 minutes and replaced once when Bluesky refuses one                                                                    | Reading comments every few minutes must not mean a sign-in every few minutes (Bluesky limits sign-ins per day)                                                                 |
+| `package.json` overrides: 20 more packages raised to their fixed versions inside the same major; `next` and `eslint-config-next` 16.4.2 to 16.4.6                                                                                  | Audit findings (79 to 31). The 31 left each need a major version jump of a package the engine only gets through another package, or have no fixed version                      |
+
+Found in a second review and fixed in engine pull request `#11` (pinned at `5fe6afb3`): posts were read from Bluesky one after the other (about 0.5 to 0.8 s each, so "hide" and "answer", which look back 90 days, would have waited tens of seconds), now five at a time in the order of the posts; and reading in parallel would have signed in five times at once, so simultaneous calls now share one sign-in.
+
+Proof: `bluesky.inbox.spec.ts` and the Bluesky block of `actions.spec.ts` (65 specs in `integrations`), engine checks on both pull requests, and the engine started from the merged image. Proven live on 2026-12-15 with `pnpm check:bluesky-live` (engine repository, `scripts/checks/`): reading a reply, answering it, hiding it. Not proven live: blocking another person, which would act on someone else's account; the unit tests cover it.
+
+## Changes of 2026-12-28 (engine pull request `DawitBK/postiz-app#18`, pinned at `4f99b8a8`)
+
+Text that holds half of a two-part character (a lone surrogate, for example a cut-off emoji) could not be saved: the database query engine refused the query and the request ended in a 500. `PrismaService` now replaces each lone surrogate with U+FFFD before a query runs (`database/prisma/well.formed.ts`); whole characters, emoji and Amharic are left as they are. No migration, no setting. Proof: the image built from `4f99b8a8` saves a draft with one broken character, two in a row and one at the very end (201 each; the pin before it answered 500), and the DCC network lab passes 11 of 11 files (86 tests passed, 7 expected failures).
+
+## Changes of 2026-12-29 (engine pull requests `#19`, `#20`, `#21`, pinned at `9e269eb4`)
+
+- **`#21` node-forge 1.5.0**: raises one package that carried two new high advisories. No setting.
+- **`#19` feed links**: the automatic-posting feed reader now checks every address a feed leads to before opening it (`autopost.service.ts`, `public.fetch.ts`, `webhook.url.validator.ts`). No setting.
+- **`#20` Telegram**: when Telegram answers "too many requests" the engine waits the time it is told and tries again, and the post is not shown as failed while it is still being tried. This is a new workflow version, `V113` (`post.workflow.v1.1.3.ts`); No migration.
+
+Proof on 2026-12-29: engine checks on the three pull requests; the engine built from `9e269eb4` (`dcc-postiz:9e269eb4`) ran DCC's network lab (all test files passed, the same seven expected failures as on `4f99b8a8`), and a Telegram stand-in that answered "too many requests" twice in a row (retry after 6 seconds) left the engine's post in the queue for about 14 seconds, never in an error state, and put out exactly one copy. Not proven: a real Telegram channel, and posts that were already running under the older workflow when the engine was replaced.

@@ -225,10 +225,10 @@ export class PostizEngine
       inbox: this.options.inbox === true,
       verification: 'unverified',
       notes: [
-        'Postiz v2.25.3 public API. Reading channels and posts is proven against a live instance; a real post on a real network is not proven yet.',
+        'Postiz v2.25.3 public API. Reading channels and posts is proven against a live instance. A real text post is proven on Bluesky (2026-12-14); no other real network is proven yet.',
         'Text, pictures and videos are sent with minimal per-network settings; media upload is not proven live.',
         "Account and post analytics (AnalyticsEngine) are implemented from the pinned source but not live-verified; metrics keep each network's own names.",
-        'Listed posts carry the stored text, the network post id and how the post was created; the text format (HTML or plain) is unproven until a real post.',
+        'Listed posts carry the stored text, the network post id and how the post was created; the text format (HTML or plain) is proven on Bluesky (a plain-text post read back unchanged) and unproven on every other network.',
         this.options.inbox === true
           ? 'Unified inbox: comments under published posts and direct messages, read from the network on request through the engine (GET /inbox, POST /inbox/reply). Proven only against the practice network.'
           : 'No inbox: stock Postiz has none (it comes from the engine, W-08).',
@@ -479,7 +479,12 @@ export class PostizEngine
       throw new EngineOutcomeUnknownError(
         `The engine could not read the inbox of channel ${engineChannelId}.`,
       );
-    return (res.messages ?? []).map((m) => ({
+    // The company wall and the list of proven networks both rest on "this message belongs to that channel", so an engine that ignores
+    // the filter must not be able to widen it.
+    const messages = (res.messages ?? []).filter(
+      (m) => !engineChannelId || m.integrationId === engineChannelId,
+    );
+    return messages.map((m) => ({
       engineMessageId: m.id,
       engineChannelId: m.integrationId,
       kind: m.kind,

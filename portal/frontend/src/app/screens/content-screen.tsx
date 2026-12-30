@@ -6,6 +6,7 @@ import {
   SOCIAL_PLATFORMS,
   type ContentCategoryDto,
   type ContentItemDto,
+  type PublicationDto,
   type SocialAccountDto,
 } from '@dcc/contracts';
 import { ErrorBox } from '@/components/error-box';
@@ -15,8 +16,9 @@ import { PageHeader } from '@/components/kit/page-header';
 import { Fact } from '@/components/kit/parts';
 import { EmptyBlock, PlatformChips, Skeletons } from '@/components/work/parts';
 import { formatDateTime } from '@/lib/format';
-import { CONTENT_STATUS, PLATFORM_LABELS } from '@/lib/labels';
+import { CONTENT_STATUS, PLATFORM_LABELS, contentStatus } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
+import { isPracticeOnly } from '@/lib/publication-wording';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { useBrands } from '@/lib/work-data';
@@ -96,6 +98,8 @@ function ContentLibrary() {
   const { companyId, companyName, personName, open, can } = useWorkspace();
   const items = useApiData<ContentItemDto[]>('/content-items');
   const accounts = useApiData<SocialAccountDto[]>('/social-accounts');
+  // Only to tell a practice post from a real one; if it cannot be read, the plain state is shown.
+  const publications = useApiData<PublicationDto[]>('/publications');
   const categories = useApiData<ContentCategoryDto[]>('/content-categories');
 
   const rows = useMemo(
@@ -115,8 +119,10 @@ function ContentLibrary() {
       .map((id) => accountList.find((account) => account.id === id))
       .filter((account): account is SocialAccountDto => Boolean(account));
   const mayCreate = can('content.create');
+  // A practice post reached no network, so it is not counted under "Published, on at least one network".
   const count = (status: ContentItemDto['status']) =>
-    rows.filter((row) => row.status === status).length;
+    rows.filter((row) => row.status === status && !isPracticeOnly(row, publications.data ?? []))
+      .length;
 
   const columns: GridColumn<ContentItemDto>[] = [
     {
@@ -141,9 +147,9 @@ function ContentLibrary() {
     {
       id: 'status',
       header: TEXT.columns.status,
-      cell: (row) => <StatusChip status={CONTENT_STATUS[row.status]} />,
-      sortValue: (row) => CONTENT_STATUS[row.status].label,
-      exportValue: (row) => CONTENT_STATUS[row.status].label,
+      cell: (row) => <StatusChip status={contentStatus(row, publications.data)} />,
+      sortValue: (row) => contentStatus(row, publications.data).label,
+      exportValue: (row) => contentStatus(row, publications.data).label,
     },
     {
       id: 'company',
@@ -226,8 +232,7 @@ function ContentLibrary() {
     {
       id: 'status',
       label: TEXT.filters.status,
-      // "expired" (an approval that ran out) is not in the contracts' list yet.
-      options: [...CONTENT_ITEM_STATUSES, 'expired' as const].map((value) => ({
+      options: CONTENT_ITEM_STATUSES.map((value) => ({
         value,
         label: CONTENT_STATUS[value].label,
       })),
@@ -333,7 +338,7 @@ function ContentLibrary() {
               personName(row.createdBy),
               categoryName(row.categoryId) ?? '',
               brandName(row.brandId) ?? '',
-              CONTENT_STATUS[row.status].label,
+              contentStatus(row, publications.data).label,
               targetNames(row)
                 .map((account) => `${PLATFORM_LABELS[account.platform]} ${account.displayName}`)
                 .join(' '),

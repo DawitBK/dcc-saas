@@ -19,6 +19,7 @@ import { Inject } from '@nestjs/common';
 import { sql } from 'kysely';
 import { scopesWith, type Access } from '../../platform/authz/authz';
 import { TenantDb } from '../../platform/tenancy/tenant-db';
+import { isPracticeSql } from '../shared/practice';
 import { companyIdsWithPermission, ctxOf, NIL } from '../shared/tenant-scope';
 import { ANALYTICS_ENGINE } from '../publishing/operational-engine.provider';
 
@@ -279,10 +280,25 @@ export class ReportsService {
         .execute();
       const publications = await trx
         .selectFrom('publications')
-        .select(['company_id', 'status'])
+        .select(['company_id', 'status', isPracticeSql('engine_operation_id').as('practice')])
         .select((eb) => eb.fn.countAll().as('count'))
         .where('company_id', 'in', companyIds.length ? companyIds : [NIL])
-        .groupBy(['company_id', 'status'])
+        .groupBy(['company_id', 'status', 'practice'])
+        .execute();
+      // Posts that are "published" only because the practice engine took them (the same rule as `isPracticeOnly` on the screens).
+      const practiceContent = await trx
+        .selectFrom('content_items as c')
+        .innerJoin('publications as p', 'p.content_item_id', 'c.id')
+        .select(['c.id', 'c.company_id'])
+        .where('c.company_id', 'in', companyIds)
+        .where('c.status', '=', 'published')
+        .where('p.status', '=', 'published')
+        .groupBy(['c.id', 'c.company_id'])
+        .having(
+          (eb) => eb.fn.agg<boolean>('bool_and', [isPracticeSql('p.engine_operation_id')]),
+          '=',
+          true,
+        )
         .execute();
 
       // Incident numbers only for the companies where the caller may read incidents (report.read alone is not enough).
@@ -299,12 +315,33 @@ export class ReportsService {
             .execute()
         : [];
 
+      const contentOf = (companyId: string) => {
+        const counted = byStatus(content, companyId);
+        const practice = practiceContent.filter((row) => row.company_id === companyId).length;
+        const published = (counted.byStatus.published ?? 0) - practice;
+        const { published: _all, ...others } = counted.byStatus;
+        return {
+          total: counted.total,
+          byStatus: published > 0 ? { ...others, published } : others,
+          practice,
+        };
+      };
+
       return scoped.map((c) => ({
         companyId: c.id,
         companyName: c.name,
         socialAccounts: byStatus(accounts, c.id),
-        contentItems: byStatus(content, c.id),
-        publications: byStatus(publications, c.id),
+        contentItems: contentOf(c.id),
+        publications: {
+          ...byStatus(
+            publications.filter((row) => !row.practice),
+            c.id,
+          ),
+          practice: byStatus(
+            publications.filter((row) => row.practice),
+            c.id,
+          ).total,
+        },
         incidents: incidentCompanyIds.includes(c.id) ? byStatus(incidents, c.id) : null,
       }));
     });

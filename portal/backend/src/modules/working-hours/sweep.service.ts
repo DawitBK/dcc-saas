@@ -27,16 +27,29 @@ interface SweepFailure {
 export class SweepService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly log = new Logger('Sweep');
   private readonly jobs = new Map<string, SweepJob>();
+  /** Jobs that must not wait for the first tick (`atStart`). */
+  private readonly startJobs = new Set<string>();
   private timer: NodeJS.Timeout | null = null;
   private running = false;
 
   constructor(private readonly tenant: TenantDb) {}
 
-  register(name: string, job: SweepJob): void {
+  /**
+   * `atStart`: also run once as soon as DCC has started (not under test), whatever the interval is. For work that a changed setting
+   * makes urgent, such as recalling posts for a network that was taken off the list.
+   */
+  register(name: string, job: SweepJob, options: { atStart?: boolean } = {}): void {
     this.jobs.set(name, job);
+    if (options.atStart) this.startJobs.add(name);
   }
 
   onApplicationBootstrap(): void {
+    if (process.env.NODE_ENV !== 'test' && this.startJobs.size > 0)
+      this.runOnce(new Date(), this.startJobs).catch((error: unknown) =>
+        this.log.error(
+          `The start-up sweep failed: ${error instanceof Error ? error.message : String(error)}`,
+        ),
+      );
     const fallback = process.env.NODE_ENV === 'test' ? 0 : 60;
     const seconds = Number(process.env.DCC_SWEEP_SECONDS ?? fallback);
     if (!Number.isFinite(seconds) || seconds <= 0) return;
@@ -49,8 +62,8 @@ export class SweepService implements OnApplicationBootstrap, OnModuleDestroy {
     this.timer = null;
   }
 
-  /** Runs every job for every active company. Returns the failures (empty when all went well). */
-  async runOnce(now: Date = new Date()): Promise<SweepFailure[]> {
+  /** Runs every job (or only the named ones) for every active company. Returns the failures (empty when all went well). */
+  async runOnce(now: Date = new Date(), only?: ReadonlySet<string>): Promise<SweepFailure[]> {
     if (this.running) return [];
     this.running = true;
     const failures: SweepFailure[] = [];
@@ -66,6 +79,7 @@ export class SweepService implements OnApplicationBootstrap, OnModuleDestroy {
       );
       for (const companyId of companyIds) {
         for (const [name, job] of this.jobs) {
+          if (only && !only.has(name)) continue;
           try {
             await job(companyId, now);
           } catch (error) {

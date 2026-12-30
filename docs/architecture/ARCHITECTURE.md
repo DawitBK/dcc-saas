@@ -48,7 +48,7 @@ Rules between layers:
 
 | Question                                   | Decided by                             | Where                      |
 | ------------------------------------------ | -------------------------------------- | -------------------------- |
-| Who is this person?                        | Example Corp SSO                       | OIDC login                 |
+| Who is this person?                        | Example Corp SSO                         | OIDC login                 |
 | Are they a DCC administrator at the start? | SSO application role `dcc-group-admin` | claim, then DCC membership |
 | Which company and role do they have?       | DCC                                    | `memberships` table        |
 | May they do X in company Y?                | DCC                                    | `authz.can` + database RLS |

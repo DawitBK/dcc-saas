@@ -455,11 +455,22 @@ export const NETWORKS: Record<SocialPlatform, NetworkSpec> = {
     textCutoff: null,
     maxHashtags: null,
     media: { rule: 'none', maxImages: 4, maxVideos: 1, mixed: false },
-    features: NO_INBOX_FEATURES,
+    // What the engine does on Bluesky: reads and answers replies, hides a reply, blocks a person, deletes the account's own post
+    // (engine pull requests 6 and 8). Not offered: deleting other people's replies (Bluesky has no such call) and direct messages.
+    features: {
+      comments: true,
+      directMessages: false,
+      hideComment: true,
+      deleteComment: false,
+      blockPerson: true,
+      removePost: true,
+      schedule: true,
+      analytics: false,
+    },
     settings: [],
     notes: [
       'The limit is 300 characters, counted as Bluesky counts them.',
-      'DCC cannot read or moderate replies on Bluesky yet: the engine has no inbox for it.',
+      'DCC reads and answers replies on Bluesky, can hide a reply and block a person, and can take a post down. Bluesky does not let an account delete other people’s replies, and the engine does not read Bluesky direct messages.',
     ],
   },
   mastodon: {

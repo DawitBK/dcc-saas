@@ -1,5 +1,5 @@
 import { isAbsolute } from 'node:path';
-import { SOCIAL_PLATFORMS } from '@dcc/contracts';
+import { NETWORKS_WITH_PROOF, SOCIAL_PLATFORMS, type SocialPlatform } from '@dcc/contracts';
 import { z } from 'zod';
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -99,11 +99,44 @@ const schema = z.object({
   POSTIZ_BASE_URL: z.url().optional(),
   POSTIZ_API_KEY: z.string().optional(),
   /**
-   * The Postiz adapter is proven live for reading (channels, posts, refusals) but NOT for a real post
-   * on a real network (W-03). Until that proof exists, ENGINE_PROVIDER=postiz starts only when this
-   * is 'true', so nobody connects DCC to Postiz without knowing that.
+   * With ENGINE_PROVIDER=postiz: the networks a real post has been proven on (published, checked and taken down, with the run
+   * recorded under docs/testing/results), as a comma list of DCC platform keys, for example `bluesky`. DCC sends nothing to a
+   * network that is not on it (modules/publishing/proven-networks.service.ts) and refuses to start with an empty list. An unknown
+   * name always refuses to start, so a typing mistake can never quietly switch a network off or on. So does a network without a
+   * recorded proof (NETWORK_PROOFS in @dcc/contracts): this setting chooses from what is proven, it never declares it. Decision D-40.
    */
-  DCC_ENGINE_ALLOW_UNVERIFIED: z.enum(['true', 'false']).default('false'),
+  DCC_ENGINE_PROVEN_NETWORKS: z
+    .string()
+    .default('')
+    .transform((v, ctx): SocialPlatform[] => {
+      const names = [
+        ...new Set(
+          v
+            .split(',')
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ];
+      const known: readonly string[] = SOCIAL_PLATFORMS;
+      const unknown = names.filter((name) => !known.includes(name));
+      if (unknown.length > 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `${unknown.map((name) => `"${name}"`).join(', ')} is not a network DCC knows. Use these names, separated by commas: ${SOCIAL_PLATFORMS.join(', ')}`,
+        });
+        return z.NEVER;
+      }
+      const proven: readonly string[] = NETWORKS_WITH_PROOF;
+      const unproven = names.filter((name) => !proven.includes(name));
+      if (unproven.length > 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `${unproven.map((name) => `"${name}"`).join(', ')} has no recorded proof, so DCC will not publish there. Networks with one: ${proven.join(', ')}. To add a network, see "Adding a network" in docs/api/publishing.md (decision D-40)`,
+        });
+        return z.NEVER;
+      }
+      return names as SocialPlatform[];
+    }),
   /**
    * With ENGINE_PROVIDER=postiz: also show the practice channels (and the practice inbox) beside the
    * real ones, so every screen can be walked before any network is connected. Development,
@@ -143,6 +176,22 @@ export type AppConfig = z.infer<typeof schema> & {
   isProduction: boolean;
   requireMfa: boolean;
 };
+
+/**
+ * Settings DCC no longer reads, with what replaces each. They never change what DCC does: a server that still has the old line
+ * starts as if it were not there, and says so once at start-up (main.ts) and in the preflight.
+ */
+const RETIRED_SETTINGS: Record<string, string> = {
+  DCC_ENGINE_ALLOW_UNVERIFIED:
+    'it was replaced on 2026-12-25 by DCC_ENGINE_PROVEN_NETWORKS, the list of networks a real post is proven on (for example DCC_ENGINE_PROVEN_NETWORKS=bluesky)',
+};
+
+/** One sentence per retired setting that is still in the environment. Names only, never a value. */
+export function retiredSettings(source: NodeJS.ProcessEnv = process.env): string[] {
+  return Object.entries(RETIRED_SETTINGS)
+    .filter(([name]) => (source[name] ?? '').trim() !== '')
+    .map(([name, replacement]) => `${name} is set but no longer read: ${replacement}. Remove it.`);
+}
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
   // `.env.example` ships optional settings as `NAME=`: an empty value means "not set", not "invalid".
@@ -209,6 +258,12 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     problems.push('DCC_ENGINE_PRACTICE_NETWORK_PLATFORM must be unset in production');
   if (cfg.ENGINE_PROVIDER === 'postiz' && (!cfg.POSTIZ_BASE_URL || !cfg.POSTIZ_API_KEY)) {
     problems.push('ENGINE_PROVIDER=postiz needs POSTIZ_BASE_URL and POSTIZ_API_KEY');
+  }
+  if (cfg.ENGINE_PROVIDER === 'postiz' && cfg.DCC_ENGINE_PROVEN_NETWORKS.length === 0) {
+    problems.push(
+      'ENGINE_PROVIDER=postiz needs DCC_ENGINE_PROVEN_NETWORKS: the networks a real post is proven on, for example DCC_ENGINE_PROVEN_NETWORKS=bluesky (decision D-40). DCC publishes to no other network',
+      ...retiredSettings(source),
+    );
   }
   // Development only: with no key set, use a fixed practice key so a fresh clone runs with no editing. It protects nothing
   // real (the bytes spell out what it is) and the mirror and production never get it.

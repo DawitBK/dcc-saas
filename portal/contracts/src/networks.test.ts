@@ -224,14 +224,7 @@ describe('the networks beyond the first six (DCC is not tied to six)', () => {
   });
 
   it('does not promise what the engine cannot do: no comments, hiding, deleting or take-down yet', () => {
-    for (const p of [
-      'threads',
-      'bluesky',
-      'mastodon',
-      'telegram',
-      'pinterest',
-      'discord',
-    ] as const) {
+    for (const p of ['threads', 'mastodon', 'telegram', 'pinterest', 'discord'] as const) {
       const f = NETWORKS[p].features;
       expect([f.comments, f.directMessages, f.hideComment, f.deleteComment, f.removePost]).toEqual([
         false,
@@ -242,6 +235,17 @@ describe('the networks beyond the first six (DCC is not tied to six)', () => {
       ]);
       expect(f.schedule).toBe(true);
     }
+  });
+
+  it('offers on Bluesky exactly what the engine does there: replies, hiding, blocking and take-down, but not deleting other people’s replies or messages', () => {
+    const f = NETWORKS.bluesky.features;
+    expect([f.comments, f.hideComment, f.blockPerson, f.removePost]).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect([f.directMessages, f.deleteComment]).toEqual([false, false]);
   });
 });
 
@@ -434,9 +438,7 @@ describe('the public link of an account (premortem PM-08)', () => {
     expect(
       accountLinkWarnings('facebook', 'https://m.facebook.com/people/Some-One/100012345/'),
     ).toHaveLength(1);
-    expect(accountLinkWarnings('facebook', 'https://www.facebook.com/ExampleCorpGroup')).toEqual(
-      [],
-    );
+    expect(accountLinkWarnings('facebook', 'https://www.facebook.com/ExampleCorpGroup')).toEqual([]);
   });
 
   it('warns when the link is on another network, says nothing when empty, and never judges a Mastodon server', () => {

@@ -10,7 +10,14 @@ import { PLATFORM_LABELS, publicationStatus } from '@/lib/labels';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { isRemoved, recordOf } from '@/lib/removal';
-import { publicationMeaning } from '@/lib/work';
+import { PRACTICE_PUBLISHED_MEANING, publicationMeaning } from '@/lib/work';
+import {
+  outcomeTitle,
+  outcomeTone,
+  plannedDetail,
+  requestDetail,
+  textHeading,
+} from '@/lib/publication-wording';
 import { Skeletons } from './parts';
 import '@/app/screens/work-shared.css';
 
@@ -18,16 +25,12 @@ const TEXT = {
   approved: (name: string) => `Approved by ${name}`,
   approvedUnknownTime: 'The time of the approval is on the post’s Approval tab.',
   requested: (name: string) => `Publish requested by ${name}`,
-  requestedNow: 'To go out now.',
-  requestedLater: (when: string) => `To go out at ${when}.`,
   waiting: 'Waiting for the engine’s answer',
   waitingDetail: 'DCC was not told whether it went out. It will not send it again by itself.',
   sending: 'The engine has the post and is sending it',
   sendingDetail:
     'It can take a few minutes. DCC asks the engine every minute and records what it answers.',
   planned: 'Waiting for its planned time',
-  plannedDetail: (when: string) => `The engine sends it on ${when}.`,
-  published: 'Published',
   failed: 'Failed',
   cancelled: 'Cancelled',
   publishedDetail: 'The post went out to the network.',
@@ -54,7 +57,6 @@ const TEXT = {
   cancel: 'Cancel the schedule',
   close: 'Close',
   title: (account: string) => `Publication · ${account}`,
-  text: 'What was sent',
   textError: 'The text of this publication could not be read',
   publicationId: 'Publication id',
 };
@@ -79,17 +81,17 @@ export function publicationTimeline(
     items.push({
       id: 'outcome',
       when: formatDateTime(publication.completedAt),
-      tone: 'green',
-      title: TEXT.published,
-      detail: TEXT.publishedDetail,
+      tone: outcomeTone(publication),
+      title: outcomeTitle(publication),
+      detail: publication.practice ? PRACTICE_PUBLISHED_MEANING : TEXT.publishedDetail,
     });
   } else if (status === 'published')
     items.push({
       id: 'outcome',
       when: formatDateTime(publication.completedAt),
-      tone: 'green',
-      title: TEXT.published,
-      detail: TEXT.publishedDetail,
+      tone: outcomeTone(publication),
+      title: outcomeTitle(publication),
+      detail: publication.practice ? PRACTICE_PUBLISHED_MEANING : TEXT.publishedDetail,
     });
   else if (status === 'failed')
     items.push({
@@ -113,7 +115,7 @@ export function publicationTimeline(
       when: formatDateTime(publication.scheduledAt),
       tone: 'blue',
       title: TEXT.planned,
-      detail: TEXT.plannedDetail(formatDateTime(publication.scheduledAt)),
+      detail: plannedDetail(publication, formatDateTime(publication.scheduledAt)),
     });
   else
     items.push({
@@ -128,9 +130,10 @@ export function publicationTimeline(
     when: formatDateTime(publication.requestedAt),
     tone: 'blue',
     title: TEXT.requested(personName(publication.requestedBy)),
-    detail: publication.scheduledAt
-      ? TEXT.requestedLater(formatDateTime(publication.scheduledAt))
-      : TEXT.requestedNow,
+    detail: requestDetail(
+      publication,
+      publication.scheduledAt ? formatDateTime(publication.scheduledAt) : null,
+    ),
   });
   if (publication.approvedBy)
     items.push({
@@ -304,7 +307,7 @@ export function PublicationDrawer({
           </div>
         )}
         <div>
-          <span className="label">{TEXT.text}</span>
+          <span className="label">{textHeading(publication)}</span>
           <ErrorBox error={versions.error} title={TEXT.textError} loading />
           {versions.loading && !version && <Skeletons rows={2} />}
           {version && (

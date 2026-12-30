@@ -31,6 +31,7 @@ import { apiSend } from '@/lib/browser-api';
 import { fieldErrorsFromApi, maxLengthOf, validate, type FieldErrors } from '@/lib/forms';
 import { ACCOUNT_STATUS, PLATFORM_LABELS } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
+import { realAndPractice, withPractice } from '@/lib/publication-wording';
 import { useAction, useApiData, type ApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { PersonSelect } from './accounts-dialogs';
@@ -367,10 +368,13 @@ function AccountHub({
         />
         <Fact
           label={TEXT.factPublications}
-          value={publications.data ? mine.length : TEXT.hidden}
+          value={publications.data ? realAndPractice(mine).real : TEXT.hidden}
           note={
             publications.data
-              ? TEXT.factPublicationsNote(mine.filter((item) => item.status === 'failed').length)
+              ? withPractice(
+                  TEXT.factPublicationsNote(mine.filter((item) => item.status === 'failed').length),
+                  realAndPractice(mine).practice,
+                )
               : undefined
           }
         />

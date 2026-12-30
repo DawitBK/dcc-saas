@@ -1,0 +1,123 @@
+{
+  "migrations": ["portal/backend/migrations"],
+  "schemas": "portal/contracts/src/index.ts",
+  "checks": [
+    { "table": "companies", "column": "status", "schema": "COMPANY_STATUSES" },
+    { "table": "memberships", "column": "role", "schema": "ROLES" },
+    { "table": "social_accounts", "column": "platform", "schema": "SOCIAL_PLATFORMS" },
+    { "table": "social_accounts", "column": "status", "schema": "SOCIAL_ACCOUNT_STATUSES" },
+    { "table": "content_items", "column": "status", "schema": "CONTENT_ITEM_STATUSES" },
+    { "table": "content_categories", "column": "status", "schema": "CONTENT_CATEGORY_STATUSES" },
+    { "table": "content_media", "column": "kind", "schema": "MEDIA_KINDS" },
+    { "table": "approval_requests", "column": "status", "schema": "APPROVAL_STATES" },
+    { "table": "approval_requests", "column": "clock", "schema": "APPROVAL_CLOCKS" },
+    { "table": "approval_policies", "column": "clock", "schema": "APPROVAL_CLOCKS" },
+    { "table": "approval_decisions", "column": "decision", "schema": "APPROVAL_DECISIONS" },
+    { "table": "publications", "column": "status", "schema": "PUBLICATION_RECORD_STATUSES" },
+    { "table": "incidents", "column": "severity", "schema": "INCIDENT_SEVERITIES" },
+    { "table": "incidents", "column": "status", "schema": "INCIDENT_STATUSES" },
+    { "table": "incident_categories", "column": "status", "schema": "INCIDENT_CATEGORY_STATUSES" },
+    {
+      "table": "incident_recovery_contacts",
+      "column": "channel",
+      "schema": "INCIDENT_CONTACT_CHANNELS"
+    },
+    {
+      "table": "incident_recovery_contacts",
+      "column": "status",
+      "schema": "INCIDENT_CONTACT_STATUSES"
+    },
+    { "table": "notifications", "column": "event_type", "schema": "NOTIFICATION_EVENT_TYPES" },
+    { "table": "inbox_items", "column": "priority", "schema": "INBOX_PRIORITIES" },
+    { "table": "inbox_responders", "column": "kind", "schema": "INBOX_RESPONDER_KINDS" },
+    { "table": "inbox_acknowledgements", "column": "language", "schema": "INBOX_LANGUAGES" },
+    { "table": "inbox_moderation_actions", "column": "action", "schema": "MODERATION_ACTIONS" },
+    { "table": "inbox_moderation_actions", "column": "outcome", "schema": "MODERATION_OUTCOMES" },
+    { "table": "reply_approval_requests", "column": "kind", "schema": "SENSITIVE_REPLY_KINDS" },
+    { "table": "reply_approval_requests", "column": "status", "schema": "REPLY_APPROVAL_STATUSES" },
+    { "table": "freeze_lift_confirmations", "column": "side", "schema": "FREEZE_LIFT_SIDES" },
+    { "table": "alert_settings", "column": "min_severity", "schema": "ALERT_MIN_SEVERITIES" },
+    { "table": "alert_deliveries", "column": "channel", "schema": "ALERT_CHANNELS" },
+    { "table": "alert_deliveries", "column": "severity", "schema": "ALERT_MIN_SEVERITIES" },
+    { "table": "alert_deliveries", "column": "status", "schema": "ALERT_DELIVERY_STATUSES" },
+
+    {
+      "table": "approval_policies",
+      "column": "required_approvals",
+      "schema": "SetApprovalPolicyRequest",
+      "field": "requiredApprovals"
+    },
+    {
+      "table": "approval_policies",
+      "column": "time_limit_hours",
+      "schema": "SetApprovalPolicyRequest",
+      "field": "timeLimitHours"
+    },
+    {
+      "table": "inbox_settings",
+      "column": "response_target_minutes",
+      "schema": "SetInboxSettingsRequest",
+      "field": "responseTargetMinutes"
+    },
+    {
+      "table": "content_categories",
+      "column": "key",
+      "schema": "CreateContentCategoryRequest",
+      "field": "key"
+    },
+    {
+      "table": "incident_categories",
+      "column": "key",
+      "schema": "CreateIncidentCategoryRequest",
+      "field": "key"
+    },
+    {
+      "table": "incident_recovery_contacts",
+      "column": "position",
+      "schema": "CreateIncidentContactRequest",
+      "field": "position"
+    },
+    {
+      "table": "reply_approval_requests",
+      "column": "text",
+      "schema": "RequestReplyApprovalRequest",
+      "field": "text"
+    },
+    {
+      "table": "reply_approval_requests",
+      "column": "engine_message_id",
+      "schema": "RequestReplyApprovalRequest",
+      "field": "engineMessageId"
+    },
+    {
+      "table": "reply_approval_decisions",
+      "column": "comment",
+      "schema": "ApproveReplyRequest",
+      "field": "comment"
+    },
+    {
+      "table": "inbox_moderation_actions",
+      "column": "reason",
+      "schema": "HideMessageRequest",
+      "field": "reason"
+    },
+    {
+      "table": "inbox_moderation_actions",
+      "column": "engine_message_id",
+      "schema": "HideMessageRequest",
+      "field": "engineMessageId"
+    },
+    {
+      "table": "inbox_ack_settings",
+      "column": "text_en",
+      "schema": "SetAckSettingsRequest",
+      "field": "textEn"
+    },
+    {
+      "table": "inbox_ack_settings",
+      "column": "text_am",
+      "schema": "SetAckSettingsRequest",
+      "field": "textAm"
+    }
+  ]
+}

@@ -101,6 +101,7 @@ function screenForNotification(notification: NotificationDto): WorkspaceScreen {
       return 'incidents';
     case 'publication.removed':
     case 'publication.correction_requested':
+    case 'publication.held':
       return 'publishing';
     case 'account.channel_lost':
       return 'accounts';

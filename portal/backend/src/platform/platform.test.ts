@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config/env';
+import { loadConfig, retiredSettings } from '../config/env';
 import { LocalDevSecretsProvider } from './crypto/secrets';
 import { JsonLogger, redact } from './observability/logger';
 import { hasMfa, safeReturnTo, toInternalUrl } from './auth/oidc.service';
@@ -75,6 +78,77 @@ describe('configuration', () => {
 
   it('requires the Postiz settings when the Postiz engine is selected', () => {
     expect(() => loadConfig({ ...base, ENGINE_PROVIDER: 'postiz' })).toThrow(/POSTIZ_BASE_URL/);
+  });
+
+  describe('the list of proven networks (D-40)', () => {
+    const postiz = {
+      ...base,
+      ENGINE_PROVIDER: 'postiz',
+      POSTIZ_BASE_URL: 'http://127.0.0.1:4007/api/public/v1',
+      POSTIZ_API_KEY: 'not-a-real-key',
+    };
+    const refusal = (env: Record<string, string>) => {
+      try {
+        loadConfig(env);
+        return null;
+      } catch (e) {
+        return (e as Error).message;
+      }
+    };
+
+    it('reads a comma list of DCC platform names, however it is spaced or repeated', () => {
+      const named = (value: string) =>
+        loadConfig({ ...postiz, DCC_ENGINE_PROVEN_NETWORKS: value }).DCC_ENGINE_PROVEN_NETWORKS;
+      expect(named('bluesky')).toEqual(['bluesky']);
+      expect(named(' Bluesky , bluesky, ')).toEqual(['bluesky']);
+    });
+
+    it('a network DCC knows but has no recorded proof for refuses to start, alone or beside a proven one, with either engine', () => {
+      for (const env of [base, postiz])
+        for (const value of ['linkedin', 'bluesky,linkedin'])
+          expect(refusal({ ...env, DCC_ENGINE_PROVEN_NETWORKS: value })).toMatch(
+            /DCC_ENGINE_PROVEN_NETWORKS: "linkedin" has no recorded proof.*Networks with one: bluesky\./,
+          );
+    });
+
+    it('the real engine with an empty list refuses to start and says what to set; the practice engine needs no list', () => {
+      for (const env of [postiz, { ...postiz, DCC_ENGINE_PROVEN_NETWORKS: ' , ' }])
+        expect(refusal(env)).toMatch(/needs DCC_ENGINE_PROVEN_NETWORKS.*bluesky/);
+      expect(loadConfig({ ...base }).DCC_ENGINE_PROVEN_NETWORKS).toEqual([]);
+    });
+
+    it('an unknown name refuses to start with either engine, names it and lists the names DCC knows', () => {
+      for (const env of [base, postiz]) {
+        const message = refusal({ ...env, DCC_ENGINE_PROVEN_NETWORKS: 'bluesky,blusky' });
+        expect(message).toMatch(/DCC_ENGINE_PROVEN_NETWORKS: "blusky" is not a network DCC knows/);
+        expect(message).toContain('linkedin');
+      }
+      // There is no "everything" word: a list names what was proven.
+      expect(refusal({ ...postiz, DCC_ENGINE_PROVEN_NETWORKS: '*' })).toMatch(/not a network/);
+    });
+
+    it('the old switch never opens the engine, never stops a practice-engine server, and is always reported', () => {
+      const old = { DCC_ENGINE_ALLOW_UNVERIFIED: 'true' };
+      expect(refusal({ ...postiz, ...old })).toMatch(
+        /DCC_ENGINE_ALLOW_UNVERIFIED is set but no longer read: .*DCC_ENGINE_PROVEN_NETWORKS/,
+      );
+      // the live server today: practice engine with the old line still in the file, whatever its value
+      for (const value of ['true', 'false', 'anything'])
+        expect(loadConfig({ ...base, DCC_ENGINE_ALLOW_UNVERIFIED: value }).ENGINE_PROVIDER).toBe(
+          'fake',
+        );
+      expect(retiredSettings(old)).toHaveLength(1);
+      expect(retiredSettings({ DCC_ENGINE_ALLOW_UNVERIFIED: '' })).toEqual([]);
+      expect(retiredSettings({})).toEqual([]);
+    });
+
+    it('the production example ships with Bluesky only and without the old switch', () => {
+      const example = parseEnv(
+        readFileSync(resolve(__dirname, '../../../../.env.production.example'), 'utf8'),
+      );
+      expect(example.DCC_ENGINE_PROVEN_NETWORKS).toBe('bluesky');
+      expect(example).not.toHaveProperty('DCC_ENGINE_ALLOW_UNVERIFIED');
+    });
   });
 
   it('the practice network platform is a development setting: a known platform, empty means unset, refused in production', () => {

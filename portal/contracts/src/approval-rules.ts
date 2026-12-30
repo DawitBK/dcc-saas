@@ -25,7 +25,7 @@ export const MAX_TIME_LIMIT_HOURS = 720;
 export const APPROVAL_STATES = ['pending', 'approved', 'rejected', 'expired'] as const;
 export type ApprovalState = (typeof APPROVAL_STATES)[number];
 
-/** A content item can now also be `expired` (its approval ran out). (`CONTENT_ITEM_STATUSES` does not have it yet.) */
+/** A content item is `expired` when its approval ran out. It is in `CONTENT_ITEM_STATUSES`; this constant is for comparisons. */
 export const CONTENT_ITEM_EXPIRED = 'expired' as const;
 
 /** The time limit part of a policy, as the policy screen and the API carry it. */

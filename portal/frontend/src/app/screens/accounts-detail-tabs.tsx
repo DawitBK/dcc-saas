@@ -34,6 +34,7 @@ import {
 } from '@/lib/labels';
 import { useAction, useApiData, type ApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
+import { provenLine } from '@/lib/engine-proof';
 import {
   ConfirmDialog,
   GatedButton,
@@ -410,7 +411,9 @@ export function EngineTab({
       {engine && (
         <p className="rg-note">
           {engine.provider} ·{' '}
-          {engine.verification === 'verified' ? TEXT.engineVerified : TEXT.engineUnverified}
+          {engine.verification === 'verified'
+            ? TEXT.engineVerified
+            : (provenLine(engine) ?? TEXT.engineUnverified)}
         </p>
       )}
       {unlinking && (

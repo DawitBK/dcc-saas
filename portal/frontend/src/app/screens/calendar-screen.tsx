@@ -5,6 +5,7 @@ import {
   PUBLICATION_STATUSES,
   SOCIAL_PLATFORMS,
   type ContentItemDto,
+  type EngineStatusDto,
   type FreezeDto,
   type PublicationDto,
   type SocialAccountDto,
@@ -29,6 +30,7 @@ import {
 import { excerpt, shortId } from '@/lib/format';
 import { PLATFORM_LABELS, PUBLICATION_STATUS, type Tone, publicationStatus } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
+import { realAndPractice, withPractice } from '@/lib/publication-wording';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import {
@@ -161,6 +163,8 @@ export function CalendarScreen() {
   const items = useApiData<ContentItemDto[]>('/content-items');
   const accounts = useApiData<SocialAccountDto[]>('/social-accounts');
   const freezes = useApiData<FreezeDto[]>(can('publishing.freeze') ? '/publishing-freezes' : null);
+  // Which networks this server publishes to (D-40), so a refusal is said before the button is pressed.
+  const engine = useApiData<EngineStatusDto>(can('account.read') ? '/engine/status' : null);
 
   const [looking, setLooking] = useState<PublicationDto | null>(null);
   const [cancelling, setCancelling] = useState<PublicationDto | null>(null);
@@ -238,6 +242,7 @@ export function CalendarScreen() {
                 company: companies.find((entry) => entry.id === item.companyId),
                 publications: everything.data ?? [],
                 freezes: can('publishing.freeze') && freezes.data ? freezes.data : null,
+                engine: engine.data ?? null,
               }),
             ]
           : [];
@@ -270,8 +275,10 @@ export function CalendarScreen() {
         : ([...byDay.keys()].sort()[0] ?? dayKey(range.from));
   const dayEvents = byDay.get(shownDay) ?? [];
   const mayPublish = can('content.publish');
-  const periodCount = (status: PublicationDto['status']) =>
-    events.filter((event) => event.publication.status === status).length;
+  const inPeriod = (status: PublicationDto['status']) =>
+    realAndPractice(events.map((e) => e.publication).filter((row) => row.status === status));
+  const planned = inPeriod('scheduled');
+  const wentOut = inPeriod('published');
 
   const eventButton = (event: CalEvent, compact: boolean) => (
     <button
@@ -393,17 +400,17 @@ export function CalendarScreen() {
         <Fact label={TEXT.facts.inView} value={events.length} note={TEXT.facts.inViewNote} />
         <Fact
           label={TEXT.facts.scheduled}
-          value={periodCount('scheduled')}
-          note={TEXT.facts.scheduledNote}
+          value={planned.real}
+          note={withPractice(TEXT.facts.scheduledNote, planned.practice)}
         />
         <Fact
           label={TEXT.facts.published}
-          value={periodCount('published')}
-          note={TEXT.facts.publishedNote}
+          value={wentOut.real}
+          note={withPractice(TEXT.facts.publishedNote, wentOut.practice)}
         />
         <Fact
           label={TEXT.facts.attention}
-          value={periodCount('failed') + periodCount('pending')}
+          value={inPeriod('failed').real + inPeriod('pending').real}
           note={TEXT.facts.attentionNote}
         />
         <Fact label={TEXT.facts.free} value={unscheduled.length} note={TEXT.facts.freeNote} />

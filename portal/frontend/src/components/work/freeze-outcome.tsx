@@ -16,7 +16,7 @@ const TEXT = {
       ? '1 scheduled post could not be cancelled'
       : `${count} scheduled posts could not be cancelled`,
   warnBody:
-    'Publishing is frozen, but the engine would not cancel these posts, so they may still go out at their time. Open Publishing, then Scheduled, and check them with the engine now. Each one is recorded in the audit trail.',
+    'Publishing is frozen, but these posts could not be cancelled: the engine did not confirm it, or their time had already come. They may go out, or be out already. Open Publishing, then Scheduled, and check them with the engine now. Each one is recorded in the audit trail.',
   close: 'Close',
 };
 

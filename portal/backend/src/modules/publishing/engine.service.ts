@@ -32,6 +32,7 @@ import { TenantDb } from '../../platform/tenancy/tenant-db';
 import { ctxOf } from '../shared/tenant-scope';
 import { EngineHealthService } from './engine-health.service';
 import { OPERATIONAL_ENGINE } from './operational-engine.provider';
+import { ProvenNetworksService } from './proven-networks.service';
 
 const uniqueViolation = (e: unknown) => (e as { code?: string })?.code === '23505';
 
@@ -51,6 +52,7 @@ export class EngineService {
     @Inject(OPERATIONAL_ENGINE) private readonly engine: OperationalEngine,
     @Inject(APP_CONFIG) private readonly cfg: AppConfig,
     private readonly healthService: EngineHealthService,
+    private readonly proven: ProvenNetworksService,
   ) {}
 
   async status(): Promise<EngineStatusDto> {
@@ -65,6 +67,8 @@ export class EngineService {
         this.cfg.ENGINE_PROVIDER === 'postiz' && this.cfg.POSTIZ_BASE_URL
           ? new URL(this.cfg.POSTIZ_BASE_URL).origin
           : null,
+      provenNetworks: this.proven.networks,
+      practiceAllowed: this.proven.practiceAllowed,
       notes: c.notes,
     };
   }
@@ -102,6 +106,7 @@ export class EngineService {
             : providers.some((p) => p.configured)
               ? 'ready'
               : 'needs_app',
+        proven: this.proven.networks?.includes(platform) ?? null,
         providers: providers.map((p) => ({
           identifier: p.identifier,
           label: p.label,

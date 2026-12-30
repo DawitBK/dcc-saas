@@ -19,9 +19,9 @@ export const ANALYTICS_ENGINE = Symbol('ANALYTICS_ENGINE');
  * (portal/backend/src/config/env.ts); this only reads it, never redefines it.
  *
  * `postiz` connects to a real Postiz. The adapter is proven live for reading and for refusals
- * (`npm run verify:live -w @dcc/engine-client`), but a real post on a real network is NOT proven yet
- * (W-03, ASM-08). So it starts only with DCC_ENGINE_ALLOW_UNVERIFIED=true: a deliberate choice on a
- * developer computer or a test host, never a silent default. Remove the switch when W-03 is closed.
+ * (`npm run verify:live -w @dcc/engine-client`) and a real post is proven on some networks only (W-03,
+ * ASM-08). Which ones is a setting, DCC_ENGINE_PROVEN_NETWORKS (decision D-40): loadConfig refuses to start
+ * with postiz and an empty list, and ProvenNetworksService refuses every other network.
  */
 /** Sample comments and messages for the practice channels, so the inbox can be tried. Not real people. */
 const PRACTICE_INBOX: [
@@ -96,10 +96,6 @@ export const operationalEngineProvider: Provider = {
   inject: [APP_CONFIG],
   useFactory: (cfg: AppConfig): OperationalEngine => {
     if (cfg.ENGINE_PROVIDER === 'postiz') {
-      if (cfg.DCC_ENGINE_ALLOW_UNVERIFIED !== 'true')
-        throw new Error(
-          'ENGINE_PROVIDER=postiz: a real post through Postiz is not proven yet (W-03, ASM-08). Set DCC_ENGINE_ALLOW_UNVERIFIED=true to connect anyway (development and test hosts), or use ENGINE_PROVIDER=fake.',
-        );
       const postiz = new PostizEngine({
         baseUrl: cfg.POSTIZ_BASE_URL!,
         apiKey: cfg.POSTIZ_API_KEY!,

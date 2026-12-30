@@ -13,7 +13,7 @@
  * Needs (all on this computer):
  *   - the dev database container (default dcc-dev-postgres-1) with the practice people (`qa.<role>@example.test`;
  *     see scripts/verify/screens-pass.mjs for how to make them)
- *   - the DCC backend running with ENGINE_PROVIDER=postiz, DCC_ENGINE_ALLOW_UNVERIFIED=true and
+ *   - the DCC backend running with ENGINE_PROVIDER=postiz, DCC_ENGINE_PROVEN_NETWORKS=bluesky and
  *     DCC_ENGINE_PRACTICE_NETWORK_PLATFORM=linkedin (the platform the practice channel counts as)
  *   - the engine running from an image that has the practice provider, started with the `practice` profile
  *     (docs/engine/PRACTICE-NETWORK.md), and one practice channel connected in the engine
@@ -225,6 +225,31 @@ await step(
     return post.url;
   },
 );
+
+await step('Check with the engine: the publisher presses it right after publishing', async () => {
+  const answer = await call('publisher', 'POST', '/publications/reconcile');
+  expect(
+    answer.status < 300,
+    `reconcile answered ${answer.status}: ${JSON.stringify(answer.json)}`,
+  );
+  const r = answer.json;
+  return `checked ${r.checked}, published ${r.published}, failed ${r.failed}, still waiting ${r.stillWaiting}`;
+});
+await step('the publication record says published once the engine has sent it', async () => {
+  const done = await until(async () => {
+    const list = await call('publisher', 'GET', `/publications?companyId=${companyId}`);
+    const rows = Array.isArray(list.json) ? list.json : (list.json?.items ?? []);
+    const row = rows.find((p) => p.id === now.publication.id);
+    return row && row.status === 'published' ? row : null;
+  }, 150);
+  expect(done, 'the publication never became published');
+  return `engine reference ${done.engineOperationId}`;
+});
+await step('a creator pressing Check with the engine is refused', async () => {
+  const answer = await call('content_creator', 'POST', '/publications/reconcile');
+  expect(answer.status === 403, `expected 403, got ${answer.status}`);
+  return `HTTP ${answer.status}`;
+});
 
 let later;
 await step('schedule: a post is held by the engine until its time', async () => {

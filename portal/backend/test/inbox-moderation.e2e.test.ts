@@ -64,6 +64,39 @@ describe('moderation of comments (E-14)', () => {
     expect(audit).toEqual([{ action: 'inbox.moderated', actor_user_id: h.people.writerA }]);
   });
 
+  it('an action the network already took is not repeated: no second call, record or audit entry', async () => {
+    const a = fresh();
+    for (const action of ['hide', 'block'] as const) {
+      expect((await act('mgrA', action, a, 'Repeated harassment.')).status).toBe(201);
+      const calls = h.fake.moderated.length;
+      const again = await act('mgrA', action, a, 'Repeated harassment.');
+      expect(again.status).toBe(409);
+      expect(h.fake.moderated).toHaveLength(calls);
+    }
+    expect((await recorded(a)).map((r: any) => r.action)).toEqual(['hide', 'block']);
+    const audit = await h.query(
+      `select action from audit_events where details->>'engineMessageId' = $1`,
+      [a],
+    );
+    expect(audit).toHaveLength(2);
+    // The list says what was done, so the screen can show it after a reload.
+    const list = await h.json(await h.send('GET', '/api/inbox', 'mgrA'));
+    const listed = list.find((m: any) => m.engineMessageId === a);
+    expect([...listed.moderated].sort()).toEqual(['block', 'hide']);
+  });
+
+  it('an attempt that did not change the network can be tried again', async () => {
+    const a = fresh();
+    const original = h.fake.hideMessage;
+    (h.fake as any).hideMessage = undefined;
+    try {
+      expect((await h.json(await act('mgrA', 'hide', a))).outcome).toBe('recorded_only');
+    } finally {
+      h.fake.hideMessage = original;
+    }
+    expect((await h.json(await act('mgrA', 'hide', a))).outcome).toBe('done');
+  });
+
   it('the Content Writer cannot delete or block; nobody else without the permission can hide', async () => {
     const a = fresh();
     expect((await act('writerA', 'delete', a, 'It is spam, clearly.')).status).toBe(403);

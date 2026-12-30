@@ -9,7 +9,7 @@ Nothing below has been tested yet. No passwords, keys or tokens are ever written
 
 | Step                                                              | State       | Date | Who |
 | ----------------------------------------------------------------- | ----------- | ---- | --- |
-| TikTok developer app "DCC (Example Corp)" registered              | not started |      |     |
+| TikTok developer app "DCC (Example Corp)" registered          | not started |      |     |
 | Content Posting API product added, Direct Post enabled            | not started |      |     |
 | `video.publish` scope approved for the app                        | not started |      |     |
 | Domain or URL prefix verified (for photo posts)                   | not started |      |     |

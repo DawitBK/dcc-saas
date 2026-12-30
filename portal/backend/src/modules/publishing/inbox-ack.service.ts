@@ -21,6 +21,7 @@ import { WorkingHoursService } from '../working-hours/working-hours.service';
 import { FreezeService } from './freeze.service';
 import { DAY_MS, hasEthiopic } from './inbox-replies-support';
 import { OPERATIONAL_ENGINE } from './operational-engine.provider';
+import { ProvenNetworksService } from './proven-networks.service';
 
 type Trx = Transaction<DB>;
 
@@ -62,6 +63,7 @@ export class InboxAckService implements OnModuleInit {
     private readonly freeze: FreezeService,
     private readonly hours: WorkingHoursService,
     private readonly sweep: SweepService,
+    private readonly networks: ProvenNetworksService,
     @Inject(OPERATIONAL_ENGINE) private readonly engine: OperationalEngine,
   ) {}
 
@@ -298,6 +300,9 @@ export class InboxAckService implements OnModuleInit {
       const channelId = account.engine_channel_id!;
       // Never while the company or the account is frozen: an acknowledgement is public communication too.
       if (await this.freeze.isFrozen({ companyId, channelId })) continue;
+      // Nor on a network DCC is not proven on (D-40). Nobody asked for it, so there is nobody to refuse: the message simply stays
+      // unanswered and its clock keeps running.
+      if ((await this.networks.refusal({ companyId, channelId })) !== null) continue;
       let messages;
       try {
         messages = await engine.listInbox({ from, to: now }, channelId);

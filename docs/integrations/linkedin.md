@@ -9,7 +9,7 @@ Nothing below has been tested yet. No passwords, keys or tokens are ever written
 
 | Step                                                                     | State       | Date | Who |
 | ------------------------------------------------------------------------ | ----------- | ---- | --- |
-| LinkedIn developer app "DCC (Example Corp)" created                      | not started |      |     |
+| LinkedIn developer app "DCC (Example Corp)" created                  | not started |      |     |
 | App verified by a **super admin** of the Group's LinkedIn Page           | not started |      |     |
 | Community Management API, **Development tier** requested                 | not started |      |     |
 | Community Management API, **Standard tier** requested (needs screencast) | not started |      |     |

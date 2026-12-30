@@ -6,7 +6,7 @@ Owner: Dawit. Code: `portal/backend/src/platform/auth/`. Decision: [ADR-0003](..
 
 | Concern                                                            | Handled by                                                              |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Proving who the person is, passwords, MFA, account disablement     | **Example Corp SSO** (the existing IdP). DCC has no passwords.          |
+| Proving who the person is, passwords, MFA, account disablement     | **Example Corp SSO** (the existing IdP). DCC has no passwords.            |
 | Which company and role the person has in DCC, and what they may do | **DCC** (`memberships`, `authz`, RLS)                                   |
 | First group administrators                                         | SSO application role `dcc-group-admin` (claim), then DCC takes over     |
 | Connecting social accounts                                         | **Postiz + each network's official OAuth**; DCC stores no social tokens |

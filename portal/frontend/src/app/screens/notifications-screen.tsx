@@ -98,6 +98,7 @@ function targetOf(item: NotificationDto): {
       return { screen: 'incidents', id: item.targetId };
     case 'publication.removed':
     case 'publication.correction_requested':
+    case 'publication.held':
       return { screen: 'publishing' };
     case 'account.channel_lost':
       return { screen: 'accounts', id: item.targetId };

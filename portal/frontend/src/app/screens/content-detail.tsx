@@ -9,6 +9,7 @@ import type {
   ContentItemDto,
   ContentItemWithCorrectionDto,
   ContentVersionDto,
+  EngineStatusDto,
   FreezeDto,
   PublicationDto,
   SocialAccountDto,
@@ -49,10 +50,12 @@ import {
   APPROVAL_DECISION,
   APPROVAL_REQUEST_STATUS,
   CONTENT_STATUS,
+  contentStatus,
   PLATFORM_LABELS,
   publicationStatus,
 } from '@/lib/labels';
 import { needsRoleHint } from '@/lib/permissions-ui';
+import { publicationCounts } from '@/lib/publication-wording';
 import { useApiData } from '@/lib/use-api';
 import { useWorkspace } from '@/lib/workspace';
 import { accountPublishState, accountReadiness, relativeAge } from '@/lib/work';
@@ -234,6 +237,8 @@ export function ContentDetail({ id }: { id: string }) {
   const companyId = item.data?.companyId ?? null;
   const brands = useApiData<BrandDto[]>(companyId ? `/companies/${companyId}/brands` : null);
   const freezes = useApiData<FreezeDto[]>(can('publishing.freeze') ? '/publishing-freezes' : null);
+  // Which networks this server publishes to (D-40), so a refusal is said before the button is pressed.
+  const engine = useApiData<EngineStatusDto>(can('account.read') ? '/engine/status' : null);
   const queue = useApiData<ApprovalQueueRowDto[]>(
     can('content.review') ? '/approval-requests?status=pending' : null,
   );
@@ -641,7 +646,7 @@ export function ContentDetail({ id }: { id: string }) {
         )}
         meta={
           <>
-            <StatusChip status={CONTENT_STATUS[data.status]} />
+            <StatusChip status={contentStatus(data, publications)} />
             <span className="wk-chip">{companyName(data.companyId)}</span>
             {category && <span className="wk-chip">{category.name}</span>}
             {brand && <span className="wk-chip">{brand.name}</span>}
@@ -724,7 +729,7 @@ export function ContentDetail({ id }: { id: string }) {
       <div className="wk-facts">
         <Fact
           label={TEXT.facts.status}
-          value={CONTENT_STATUS[data.status].label}
+          value={contentStatus(data, publications).label}
           note={`Changed ${relativeAge(data.updatedAt)}`}
         />
         <Fact
@@ -748,11 +753,7 @@ export function ContentDetail({ id }: { id: string }) {
         <Fact
           label={TEXT.facts.publications}
           value={publications.length}
-          note={
-            publications.length === 0
-              ? TEXT.facts.none
-              : `${publications.filter((row) => row.status === 'published').length} published, ${publications.filter((row) => row.status === 'scheduled').length} scheduled`
-          }
+          note={publications.length === 0 ? TEXT.facts.none : publicationCounts(publications)}
         />
         <Fact
           label={TEXT.facts.accounts}
@@ -1007,6 +1008,7 @@ export function ContentDetail({ id }: { id: string }) {
                       company,
                       publications,
                       freezes: freezeList,
+                      engine: engine.data ?? null,
                     });
                     const readiness = accountReadiness(account);
                     return (

@@ -19,6 +19,7 @@ event is never notified about their own action.
 | `content.rejected`  | The content item's creator only                                                        | `ApprovalsService.decide` (reject)  |
 | `content.reviewed`  | The content item's creator and whoever sent the request for review (not the commenter) | `ApprovalsService.decide` (comment) |
 | `publishing.frozen` | Everyone holding `content.publish` in the company (not whoever froze it)               | `FreezeService.freeze`              |
+| `publication.held`  | Everyone holding `content.publish` in the company                                      | `ProvenNetworksService` (a sweep)   |
 | `incident.opened`   | Everyone holding `incident.read` in the company (not whoever opened it)                | `IncidentsService.create`           |
 | `inbox.assigned`    | The one person a message was assigned to (never the assigner; not on a repeat)         | `InboxService.assign`               |
 
@@ -55,7 +56,8 @@ a `content_item`, a `publishing_freeze`, an `incident` or an `inbox_item`), so t
 A person who does not have DCC open must still be told that something waits for them, or that their post was
 decided; otherwise approvals stall and people post natively. So every notification of the kinds listed in
 `MAIL_EVENTS` (`portal/backend/src/modules/notifications/notification-mail.ts`: a post waiting for approval,
-reminders and escalations, emergency posts, approved / not approved / commented, a freeze and its lift, inbox
+reminders and escalations, emergency posts, approved / not approved / commented, a freeze and its lift, scheduled
+posts recalled because DCC may no longer publish to their network, inbox
 assignments and escalations, reply approvals, removed posts and correction requests) also writes one row in
 `notification_mail`, **in the same transaction** as the notification (a rolled-back action sends nothing).
 

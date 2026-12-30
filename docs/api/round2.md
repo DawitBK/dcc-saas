@@ -39,6 +39,8 @@ with the fewest open messages); tell the Marketing & Communications Manager and 
 | `GET`/`PUT /inbox/acknowledgement`, `POST /inbox/acknowledgement/approve` | `inbox.read` / `inbox.manage` / `content.approve` | The automatic "we received your message" text; no effect until a different person approves exactly that version             |
 
 Moderation outcome is `done`, `recorded_only` (the engine cannot moderate at all: the action is recorded and the screen says the network was not changed), `not_supported` (the engine asked and the **network offers no way**, for example X cannot delete another person's reply or LinkedIn cannot hide a comment: recorded with the network's own reason, the answer is 201 and the note is that reason) or `failed` (502, the network refused; nothing changed). Hide, delete and block reach the network through the engine (proven against the practice network).
+
+An action the network already took (`done`) is not repeated: the same hide, delete or block on the same message answers 409 and nothing is sent, recorded or audited. `recorded_only`, `not_supported` and `failed` attempts may be tried again. `GET /inbox` lists the completed actions of each message in `moderated`, and the screen disables those buttons.
 An acknowledgement is never the first response: the response clock keeps running (regression test `inbox-ack-clock.e2e.test.ts`).
 
 ## Approvals (H-20)
@@ -80,6 +82,8 @@ Severity mapping: critical = SEV1, high = SEV2, medium = SEV3, low = SEV4. Once 
 ### A freeze holds scheduled posts (owner decision 2026-11-27)
 
 The engine keeps a scheduled post and sends it at its time on its own, so DCC's check when it hands a post to the engine would never see it. `POST /publishing-freezes` therefore also cancels, in the engine, every post of the frozen company (or of the one frozen account) whose publication is `scheduled`: the publication becomes `cancelled` with the reason on it ("Cancelled because publishing was frozen (reason). Schedule it again after the freeze is lifted."), an audit event `publication.cancelled` with `details.reason = "publishing_freeze"` is written for each, the version's idempotency key is released, and the people who may publish are told how many were cancelled. Nothing is scheduled again by itself when the freeze is lifted: a person schedules the post again, and it needs a valid approval then. The answer to the freeze carries `scheduledCancelled` and `scheduledNotCancelled`. When the engine will not cancel a post, the post stays `scheduled` (it may still go out: check the engine), `publication.freeze_cancel_failed` is audited, and the count says so. Not covered: a publication whose hand-over has an unknown outcome (`pending`, no engine id yet) and a post handed over in the same instant as the freeze; "Check with the engine" and the stuck-key settle find those.
+
+The same recall runs for a network that is taken off the list of proven networks (2026-12-25): audit actions `publishing.network_refused`, `publication.cancelled` with `details.reason = "network_not_proven"`, and `publication.network_hold_failed`. See [publishing](publishing.md), "Only proven networks".
 
 ## Round 3 (2026-11-26)
 

@@ -189,7 +189,8 @@ export class EngineUnsupportedError extends EngineError {}
 export class GovernanceRefusedError extends EngineError {
   constructor(
     message: string,
-    readonly reason: 'not_approved' | 'frozen' | 'in_progress' | 'outcome_unknown',
+    readonly reason:
+      'not_approved' | 'frozen' | 'network_not_proven' | 'in_progress' | 'outcome_unknown',
   ) {
     super(message);
   }

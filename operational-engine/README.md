@@ -19,6 +19,7 @@ Postiz's own `docker-compose.yaml` runs nine containers: Postiz (app, port 5000)
 5. Register each network's developer app (Meta, LinkedIn, Google/YouTube, TikTok, X) **now**: approvals take weeks and block testing.
 6. Switch DCC to the real engine with `ENGINE_PROVIDER=postiz`, then run the adapter checks and record results in `docs/engine/`.
 
+
 ## Files
 
 - `VERSION`: the pinned Postiz release. Change it only through a reviewed pull request after testing.

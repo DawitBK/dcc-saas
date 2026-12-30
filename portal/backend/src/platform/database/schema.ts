@@ -413,7 +413,8 @@ export interface NotificationsTable {
     | 'alert.delivery_failed'
     | 'engine.down'
     | 'engine.recovered'
-    | 'account.channel_lost';
+    | 'account.channel_lost'
+    | 'publication.held';
   target_type: string;
   target_id: string;
   summary: string;

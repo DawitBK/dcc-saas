@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { FakeEngine, InboxMessage } from '@dcc/engine-client';
+import type { FakeEngine, InboxMessage, OperationalEngine } from '@dcc/engine-client';
 import pg from 'pg';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
@@ -22,7 +22,7 @@ export const MINUTE = 60_000;
  *   writerB   content_creator, company B     the other company
  *   mgrB      company_marketing_manager, B   the other company's manager
  */
-export async function startHarness() {
+export async function startHarness(options: { engine?: OperationalEngine } = {}) {
   await resetTestDatabase();
   const f: Fixture = await seedFixture();
   const owner = new pg.Client({ connectionString: ownerUrl() });
@@ -59,7 +59,9 @@ export async function startHarness() {
   await make('writerB', f.companyB, 'content_creator');
   await make('mgrB', f.companyB, 'company_marketing_manager');
 
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  if (options.engine) builder.overrideProvider(OPERATIONAL_ENGINE).useValue(options.engine);
+  const moduleRef = await builder.compile();
   const app: INestApplication = moduleRef.createNestApplication();
   configureApp(app);
   const base = await listenForTests(app);

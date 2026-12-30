@@ -30,7 +30,8 @@ network that shows what arrived.
 4. Connect a practice channel in the engine: sign in to the engine's web address as the engine administrator, "Add channel",
    choose **Practice network**, type any handle (for example `examplecorp-practice`). Its channel id appears in the list
    `npm run verify:live -w @dcc/engine-client` prints.
-5. In `.env` (DCC): `ENGINE_PROVIDER=postiz`, `DCC_ENGINE_ALLOW_UNVERIFIED=true`, `DCC_ENGINE_PRACTICE_NETWORK_PLATFORM=linkedin`,
+5. In `.env` (DCC): `ENGINE_PROVIDER=postiz`, `DCC_ENGINE_PROVEN_NETWORKS=bluesky` (it must not be empty; the practice
+   network needs no entry of its own), `DCC_ENGINE_PRACTICE_NETWORK_PLATFORM=linkedin`,
    then restart the backend.
 
 ## Prove it

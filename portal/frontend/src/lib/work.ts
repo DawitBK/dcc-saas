@@ -5,6 +5,7 @@ import {
   type ApprovalState,
   type CompanyDto,
   type ContentItemDto,
+  type EngineStatusDto,
   type FreezeDto,
   type MeResponse,
   type Permission,
@@ -14,6 +15,7 @@ import {
   type SocialAccountDto,
 } from '@dcc/contracts';
 import { companyDayKey, formatCompanyTime } from '@dcc/contracts';
+import { networkBlocker } from './engine-proof';
 import { PLATFORM_LABELS, type Tone } from './labels';
 import { needsRoleHint } from './permissions-ui';
 
@@ -207,14 +209,18 @@ export function accountPublishState(input: {
   company: CompanyDto | undefined;
   publications: readonly PublicationDto[];
   freezes: readonly FreezeDto[] | null;
+  /** The engine's state, for the list of proven networks (D-40); null while it is not known: then the API decides. */
+  engine: Pick<EngineStatusDto, 'provenNetworks' | 'practiceAllowed'> | null;
 }): AccountPublishState {
-  const { item, versionTargetIds, account, company, publications, freezes } = input;
+  const { item, versionTargetIds, account, company, publications, freezes, engine } = input;
   const blockers: string[] = [];
   if (!item.currentVersionId) blockers.push(TEXT.noVersion);
   if (item.status !== 'approved') blockers.push(TEXT.notApproved);
   if (!versionTargetIds.includes(account.id)) blockers.push(TEXT.notTarget);
   const readiness = accountReadiness(account);
   if (!readiness.usable) blockers.push(readiness.detail);
+  const network = networkBlocker(engine, account.platform);
+  if (network) blockers.push(network);
   if (company && company.status !== 'active') blockers.push(TEXT.companyNotActive(company.status));
   const freeze =
     freezes?.find(
@@ -318,8 +324,12 @@ export function publicationInstant(publication: PublicationDto): Date {
  *    again by itself, so a person uses "Check with the engine".
  */
 export function publicationMeaning(
-  publication: Pick<PublicationDto, 'status' | 'engineOperationId'>,
+  publication: Pick<PublicationDto, 'status' | 'engineOperationId'> & { practice?: boolean },
 ): string {
+  // A post the practice engine took never reached a network, so "went out to the network" would contradict the label beside it.
+  if (publication.practice && publication.status === 'published') return PRACTICE_PUBLISHED_MEANING;
+  if (publication.practice && publication.status === 'scheduled')
+    return 'The practice engine holds the post. It will not be sent to any network.';
   if (publication.status === 'pending' && publication.engineOperationId)
     return 'The engine has the post and is sending it to the network. This can take a few minutes. DCC asks the engine every minute and updates this page by itself: you do not need to press anything. If the network refuses the post, the reason appears here.';
   return PUBLICATION_MEANING[publication.status];
@@ -334,6 +344,10 @@ export function publicationResultTitle(
   if (publication.status === 'failed') return 'The post was not sent';
   return 'The engine did not confirm a send';
 }
+
+/** What "published" means for a post the practice engine took (premortem PM-15): recorded, never sent anywhere. */
+export const PRACTICE_PUBLISHED_MEANING =
+  'The practice engine took this post. It was recorded but never sent to any network.';
 
 export const PUBLICATION_MEANING: Record<PublicationStatus | 'removed', string> = {
   pending:

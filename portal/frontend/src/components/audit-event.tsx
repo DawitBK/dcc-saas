@@ -124,6 +124,16 @@ export const AUDIT_ACTIONS: Record<string, ActionInfo> = {
     area: 'publishing',
     tone: 'red',
   },
+  'publication.network_hold_failed': {
+    label: 'Scheduled post not cancelled although its network is not allowed',
+    area: 'publishing',
+    tone: 'red',
+  },
+  'publishing.network_refused': {
+    label: 'Refused: the network is not proven yet',
+    area: 'publishing',
+    tone: 'amber',
+  },
   'publication.failed': { label: 'Publishing failed', area: 'publishing', tone: 'red' },
   'publication.outcome_unknown': {
     label: 'Publishing outcome unknown',

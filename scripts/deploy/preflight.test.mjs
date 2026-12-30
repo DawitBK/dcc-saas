@@ -10,9 +10,14 @@ const loadConfig = (env) => {
     problems.push('OIDC_ISSUER must be https in production');
   if (env.DCC_REQUIRE_MFA === 'false')
     problems.push('DCC_REQUIRE_MFA=false is not allowed in production (D-07)');
+  const networks = (env.DCC_ENGINE_PROVEN_NETWORKS ?? '').split(',').filter(Boolean);
+  if (networks.length === 0)
+    problems.push('ENGINE_PROVIDER=postiz needs DCC_ENGINE_PROVEN_NETWORKS');
+  if (networks.includes('blusky'))
+    problems.push('DCC_ENGINE_PROVEN_NETWORKS: "blusky" is not a network DCC knows');
   if (problems.length)
     throw new Error(`Refusing to start:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
-  return {};
+  return { DCC_ENGINE_PROVEN_NETWORKS: networks };
 };
 
 const good = {
@@ -35,6 +40,7 @@ const good = {
   POSTIZ_BASE_URL: 'https://engine.example.org/api/public/v1',
   POSTIZ_API_KEY: 'k'.repeat(20),
   DCC_ENGINE_POSTIZ_INBOX: 'true',
+  DCC_ENGINE_PROVEN_NETWORKS: 'bluesky',
   METRICS_TOKEN: 't'.repeat(20),
   DCC_TEAMS_WEBHOOK_URL: 'https://hooks.example.org/x',
   DCC_SMS_GATEWAY_URL: 'https://sms.example.org',
@@ -188,11 +194,28 @@ test('go-live: the stricter reading fails what an ordinary run only warns about,
   const noMetrics = run({ ...good, METRICS_TOKEN: '' }, { goLive: true });
   assert.ok(noMetrics.some((r) => r.level === 'FAIL' && /PM-13/.test(r.title)));
 
-  const unverified = run({ ...good, DCC_ENGINE_ALLOW_UNVERIFIED: 'true' }, { goLive: true });
-  assert.ok(unverified.some((r) => r.level === 'FAIL' && /PM-04/.test(r.title)));
+  assert.ok(complete.some((r) => r.level === 'PASS' && /only to: bluesky/.test(r.title)));
+  const noList = run({ ...good, DCC_ENGINE_PROVEN_NETWORKS: '' }, { goLive: true });
+  assert.ok(noList.some((r) => r.level === 'FAIL' && /PM-04/.test(r.title)));
+  const misspelt = run({ ...good, DCC_ENGINE_PROVEN_NETWORKS: 'blusky' }, { goLive: true });
+  assert.ok(misspelt.some((r) => r.level === 'FAIL' && /"blusky"/.test(r.title)));
+  assert.ok(!misspelt.some((r) => r.level === 'PASS' && /may publish/.test(r.title)));
 
   const practice = run({ ...good, DCC_ENGINE_PRACTICE_CHANNELS: 'true' }, { goLive: true });
   assert.ok(practice.some((r) => r.level === 'FAIL' && /PRACTICE_CHANNELS/.test(r.title)));
+});
+
+test('the retired switch is named with its replacement, whatever its value, and decides nothing', () => {
+  for (const value of ['true', 'false']) {
+    const results = run({ ...good, DCC_ENGINE_ALLOW_UNVERIFIED: value }, { goLive: true });
+    const line = results.find((r) => /DCC_ENGINE_ALLOW_UNVERIFIED/.test(r.title));
+    assert.equal(line.level, 'WARN');
+    assert.match(line.title, /DCC_ENGINE_PROVEN_NETWORKS/);
+    assert.ok(!results.some((r) => r.level === 'FAIL'));
+  }
+  // It does not stand in for the list.
+  const old = { ...good, DCC_ENGINE_PROVEN_NETWORKS: '', DCC_ENGINE_ALLOW_UNVERIFIED: 'true' };
+  assert.ok(run(old).some((r) => r.level === 'FAIL' && /PROVEN_NETWORKS/.test(r.title)));
 });
 
 test('go-live: a migration of this release that is not applied is a failure, and the message names no value', async () => {
@@ -226,4 +249,14 @@ test('go-live: a migration of this release that is not applied is a failure, and
   // an ordinary run does not read the migration table at all
   const plain = await checkConnections(good, ok, pgWith([files[0]]), { migrationFiles: files });
   assert.ok(plain.every((r) => r.level === 'PASS'));
+});
+
+test('more than one trusted proxy lets a caller choose their address: a warning, and a failure for go-live', () => {
+  const at = (hops, extra) =>
+    run({ ...good, DCC_TRUST_PROXY_HOPS: hops }, extra).filter((r) =>
+      r.title.startsWith('DCC_TRUST_PROXY_HOPS'),
+    );
+  assert.deepEqual(levels(at('2')), ['WARN']);
+  assert.deepEqual(levels(at('2', { goLive: true })), ['FAIL']);
+  assert.deepEqual(at('1', { goLive: true }), []);
 });

@@ -88,9 +88,7 @@ describe('scripts/demo/load-working-defaults.mjs --dry-run (Round 2 time limits)
   });
 
   // The policy page is the source project's working document and is not part of this edition, so this comparison is skipped here.
-  it.skipIf(
-    !existsSync(resolve(root, 'docs', 'requirements', 'APPROVAL-AND-PUBLISHING-POLICY.md')),
-  )('agrees with the time limits written in the policy page, section 2', () => {
+  it.skipIf(!existsSync(resolve(root, 'docs', 'requirements', 'APPROVAL-AND-PUBLISHING-POLICY.md')))('agrees with the time limits written in the policy page, section 2', () => {
     const page = readFileSync(
       resolve(root, 'docs', 'requirements', 'APPROVAL-AND-PUBLISHING-POLICY.md'),
       'utf8',

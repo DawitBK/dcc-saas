@@ -19,6 +19,13 @@ process.env.OIDC_CLIENT_SECRET = 'test-client-secret-test-client-secret';
 process.env.DCC_DEV_BOOTSTRAP_ADMIN_EMAILS = '';
 process.env.METRICS_TOKEN = '';
 process.env.ENGINE_PROVIDER = 'fake';
+for (const name of [
+  'DCC_ENGINE_PROVEN_NETWORKS',
+  'DCC_ENGINE_ALLOW_UNVERIFIED',
+  'DCC_ENGINE_PRACTICE_CHANNELS',
+  'DCC_ENGINE_PRACTICE_NETWORK_PLATFORM',
+])
+  delete process.env[name];
 process.env.DCC_REAUTH_MAX_AGE_MINUTES = '15';
 process.env.SECRETS_PROVIDER = 'local-dev';
 process.env.DCC_DATABASE_URL = swap(process.env.DCC_DATABASE_URL);

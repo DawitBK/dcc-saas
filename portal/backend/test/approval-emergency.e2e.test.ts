@@ -224,7 +224,7 @@ describe('emergency approval and its confirmation (Round 2)', () => {
       const { request } = await w.pending('Too late to confirm.');
       await emergency(request.id, 'exec');
       await w.q(
-        `update approval_requests set valid_until = now() - interval '1 second' where id = $1`,
+        `update approval_requests set valid_until = now() - interval '1 minute' where id = $1`,
         [request.id],
       );
       const res = await confirm(request.id, 'mgr');
