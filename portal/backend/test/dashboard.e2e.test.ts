@@ -88,6 +88,24 @@ describe('dashboard and registry gaps', () => {
     const after = await json(await call('/api/dashboard', 'auditorA'));
     expect(after.pendingApprovals).toBe(1);
     expect(after.unreadNotifications).toBe(1);
+
+    // The reviewer sends a post of their own: it is in the list, but not counted as waiting for them,
+    // because DCC never lets anyone decide on a post they wrote.
+    const own = await json(
+      await send('POST', '/api/content-items', 'auditorA', {
+        companyId: f.companyA,
+        body: 'Written by the reviewer.',
+        targetAccountIds: [f.accountA],
+      }),
+    );
+    expect((await send('POST', `/api/content-items/${own.id}/submit`, 'auditorA')).status).toBe(
+      201,
+    );
+    expect((await json(await call('/api/dashboard', 'auditorA'))).pendingApprovals).toBe(1);
+    const queue = await json(await call('/api/approval-requests?status=pending', 'auditorA'));
+    expect(
+      Object.fromEntries(queue.map((row: any) => [row.contentItemId, row.wroteVersion])),
+    ).toEqual({ [draft.id]: false, [own.id]: true });
   });
 
   it('sections the caller may not see are null (not zero), and only their own company is counted', async () => {

@@ -59,6 +59,23 @@ export class DashboardService {
                     .select((eb) => eb.fn.countAll().as('count'))
                     .where('company_id', 'in', reviewIds)
                     .where('status', '=', 'pending')
+                    // Nobody decides on a post they wrote a version of, so it is not waiting for them.
+                    .where((eb) =>
+                      eb.not(
+                        eb.exists(
+                          eb
+                            .selectFrom('content_versions as reviewed')
+                            .innerJoin(
+                              'content_versions as written',
+                              'written.content_item_id',
+                              'reviewed.content_item_id',
+                            )
+                            .select('written.id')
+                            .whereRef('reviewed.id', '=', 'approval_requests.content_version_id')
+                            .where('written.created_by', '=', access.userId),
+                        ),
+                      ),
+                    )
                     .executeTakeFirst()
                 )?.count
               : 0,

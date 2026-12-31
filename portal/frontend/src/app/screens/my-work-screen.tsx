@@ -194,7 +194,10 @@ export function MyWorkScreen() {
   const inScope = <T extends { companyId: string }>(rows: T[] | null) =>
     (rows ?? []).filter((row) => !companyId || row.companyId === companyId);
 
-  const pending = inScope(approvals.data).filter((row) => row.status === 'pending');
+  // A post the person wrote a version of waits for somebody else: they can never decide on it.
+  const pending = inScope(approvals.data).filter(
+    (row) => row.status === 'pending' && !row.wroteVersion,
+  );
   const mine = inScope(items.data).filter(
     (row) => row.createdBy === me.user.id && (row.status === 'draft' || row.status === 'rejected'),
   );

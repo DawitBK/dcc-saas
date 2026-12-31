@@ -190,7 +190,9 @@ export function ComposerScreen() {
   // The post is known but its newest version is not in yet (still loading or failed to load): the editor would lack
   // `expectedVersionId` (no protection against a second editor) and act on un-loaded state. Nothing can be saved without it.
   const versionPending = Boolean(editing) && !current;
-  const formCompany = editing?.companyId ?? form.companyId;
+  // The company list can arrive after this screen opened, so the form may still hold no company while the list
+  // already shows the first one. Fall back to that one, so what the person sees is what is used and saved.
+  const formCompany = editing?.companyId ?? (form.companyId || (companies[0]?.id ?? ''));
   const brands = useApiData<BrandDto[]>(formCompany ? `/companies/${formCompany}/brands` : null);
 
   // Opening a post (or the API confirming a new version) puts that version's text, accounts, files and network settings in the form.
@@ -300,7 +302,13 @@ export function ComposerScreen() {
         })
       : validate(
           CreateContentItemRequest,
-          blankToUndefined({ ...form, targetAccountIds: targets, mediaIds, ...networkPayload() }),
+          blankToUndefined({
+            ...form,
+            companyId: formCompany,
+            targetAccountIds: targets,
+            mediaIds,
+            ...networkPayload(),
+          }),
         );
     if (!checked.ok) {
       setErrors(checked.errors);
