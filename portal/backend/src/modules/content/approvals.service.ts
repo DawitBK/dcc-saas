@@ -245,6 +245,20 @@ export class ApprovalsService {
             .execute()
         : [];
       const approvalsOf = new Map(counts.map((c) => [c.approval_request_id, Number(c.n)]));
+      const written = rows.length
+        ? await trx
+            .selectFrom('content_versions')
+            .select('content_item_id')
+            .distinct()
+            .where(
+              'content_item_id',
+              'in',
+              rows.map((r) => r.content_item_id),
+            )
+            .where('created_by', '=', access.userId)
+            .execute()
+        : [];
+      const writtenItems = new Set(written.map((w) => w.content_item_id));
       const calendars = new Map<string, WorkingCalendar>();
       const result: ApprovalQueueRowDto[] = [];
       for (const r of rows) {
@@ -261,6 +275,7 @@ export class ApprovalsService {
           requiredApprovals: r.required_approvals,
           approvals: approvalsOf.get(r.id) ?? 0,
           categoryId: r.category_id,
+          wroteVersion: writtenItems.has(r.content_item_id),
           ...fields,
           status: fields.expired ? 'expired' : (r.status as ApprovalState),
         });
