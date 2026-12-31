@@ -79,6 +79,8 @@ export type ApprovalQueueRowDto = Omit<ApprovalQueueItemDto, 'status'> &
     status: ApprovalState;
     /** The content item's category, so the screen can show it. */
     categoryId: string | null;
+    /** The caller wrote a version of this post, so DCC never lets them decide on it. */
+    wroteVersion: boolean;
   };
 
 /** The item's status can be `expired` too. */
